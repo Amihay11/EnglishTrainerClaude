@@ -1,0 +1,15 @@
+export const ACHIEVEMENT_DEFS = [
+{id:'a1',em:'🌱',t:'First Step',d:'1 lesson',ck:()=>ccnt()>=1},
+{id:'a5',em:'✋',t:'High Five',d:'5 lessons',ck:()=>ccnt()>=5},
+{id:'a10',em:'🔟',t:'Ten Down',d:'10 lessons',ck:()=>ccnt()>=10},
+{id:'a25',em:'🌟',t:'Quarter',d:'25 lessons',ck:()=>ccnt()>=25},
+{id:'a50',em:'🏅',t:'Halfway',d:'50 lessons',ck:()=>ccnt()>=50},
+{id:'a100',em:'🏆',t:'Complete!',d:'100 lessons',ck:()=>ccnt()>=100},
+{id:'as3',em:'🔥',t:'3 Day Streak',d:'3 days',ck:()=>(LS.streak||0)>=3},
+{id:'as7',em:'💪',t:'Weekly',d:'7 days',ck:()=>(LS.streak||0)>=7},
+{id:'ast',em:'⭐',t:'Perfect',d:'3 stars',ck:()=>Object.values(LS.lc||{}).some(s=>s===3)},
+{id:'axp',em:'🚀',t:'500 XP',d:'500 XP',ck:()=>(LS.xp||0)>=500},
+{id:'achat',em:'💬',t:'Chatty',d:'10 messages',ck:()=>(LS.chatMsgs||0)>=10},
+{id:'awrite',em:'✍️',t:'Writer',d:'Writing done',ck:()=>(LS.writes||0)>=1},
+{id:'afc',em:'🃏',t:'Cards',d:'50 cards',ck:()=>(LS.fcDone||0)>=50},
+];

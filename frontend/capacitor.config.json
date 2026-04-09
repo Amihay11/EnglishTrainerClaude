@@ -1,0 +1,11 @@
+{
+  "appId": "com.englishc1.trainer",
+  "appName": "English C1 Trainer",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": true
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

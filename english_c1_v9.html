@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>English C1 — Advanced 🎓</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Rubik',sans-serif;background:#0f0f1a;overflow-x:hidden;min-height:100vh;-webkit-tap-highlight-color:transparent;color:#e0e0e0}
+.app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;position:relative}
+.sc{display:none;flex-direction:column;flex:1}.sc.on{display:flex}
+@keyframes bounceIn{0%{transform:scale(0);opacity:0}60%{transform:scale(1.2)}80%{transform:scale(.93)}100%{transform:scale(1);opacity:1}}
+@keyframes slideUp{0%{transform:translateY(30px);opacity:0}100%{transform:translateY(0);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+@keyframes xpFloat{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-60px) scale(1.4);opacity:0}}
+@keyframes nodeGlow{0%,100%{box-shadow:0 4px 14px rgba(0,200,150,.3)}50%{box-shadow:0 4px 24px rgba(0,200,150,.7),0 0 0 6px rgba(0,200,150,.15)}}
+@keyframes reviewPulse{0%,100%{box-shadow:0 4px 14px rgba(255,170,0,.3)}50%{box-shadow:0 4px 24px rgba(255,170,0,.6),0 0 0 6px rgba(255,170,0,.15)}}
+@keyframes fadeIn{0%{opacity:0}100%{opacity:1}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes micPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,75,75,.4)}50%{box-shadow:0 0 0 18px rgba(255,75,75,0)}}
+@keyframes typing{0%{opacity:.3}50%{opacity:1}100%{opacity:.3}}
+.anim-bounceIn{animation:bounceIn .5s cubic-bezier(.34,1.56,.64,1) both}
+.anim-slideUp{animation:slideUp .35s ease both}
+.anim-shake{animation:shake .4s ease both}
+.confetti-particle{position:fixed;z-index:9999;pointer-events:none;animation:confettiFall 2s ease-in both}
+#xpFloat{position:fixed;z-index:9999;font-size:22px;font-weight:900;color:#00e5a0;pointer-events:none;animation:xpFloat .8s ease both;text-shadow:0 2px 8px rgba(0,229,160,.5)}
+.correct-overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:9998;pointer-events:none}
+.correct-burst{font-size:80px;animation:bounceIn .5s ease both}
+
+/* Profiles */
+.prof-bg{flex:1;background:linear-gradient(135deg,#0a0a14,#0f1a2e,#0a2440);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:20px;position:relative;overflow:hidden}
+.prof-bg::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 30% 50%,rgba(0,200,150,.15),transparent 60%),radial-gradient(circle at 70% 30%,rgba(0,150,255,.12),transparent 50%);pointer-events:none}
+.prof-logo{font-size:28px;font-weight:900;color:#fff;text-align:center;text-shadow:0 2px 20px rgba(0,200,150,.5)}
+.prof-sub{font-size:13px;color:rgba(255,255,255,.5);text-align:center}
+.prof-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;z-index:1}
+.prof-card{background:rgba(255,255,255,.05);backdrop-filter:blur(12px);border:1.5px solid rgba(255,255,255,.1);border-radius:22px;padding:18px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:all .25s;animation:slideUp .4s ease both}
+.prof-card:active{background:rgba(255,255,255,.12);transform:translateY(-3px)}
+.prof-card.add{border-style:dashed;opacity:.5}
+.prof-av{font-size:42px}.prof-name{font-size:15px;font-weight:700;color:#fff}
+.prof-del{font-size:10px;color:rgba(255,255,255,.3);cursor:pointer;text-decoration:underline;margin-top:2px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:999;padding:20px;backdrop-filter:blur(6px)}
+.modal{background:#1a1a2e;border-radius:28px;padding:26px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px;box-shadow:0 24px 60px rgba(0,0,0,.5);animation:bounceIn .4s ease;border:1px solid rgba(255,255,255,.1)}
+.modal-title{font-size:20px;font-weight:700;color:#fff;text-align:center}
+.av-grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.av-opt{font-size:28px;cursor:pointer;padding:7px;border-radius:14px;border:2.5px solid transparent;transition:all .15s}
+.av-opt.sel{border-color:#00c896;background:rgba(0,200,150,.15);transform:scale(1.1)}
+.modal-input{border:2.5px solid #2a2a4a;border-radius:14px;padding:11px 16px;font-size:15px;font-family:'Rubik',sans-serif;width:100%;outline:none;background:#0f0f1a;color:#fff}
+.modal-input:focus{border-color:#00c896}
+.modal-btns{display:flex;gap:10px}
+.modal-btn{flex:1;padding:12px;border:none;border-radius:14px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Rubik',sans-serif}
+.modal-btn.ok{background:#00c896;color:#0a0a14}.modal-btn.cn{background:#2a2a4a;color:#888}
+
+/* Home */
+.home-hdr{background:linear-gradient(135deg,#0a0a14,#0a2440);color:#fff;padding:16px 18px 14px;position:relative;overflow:hidden}
+.home-hdr::after{content:'';position:absolute;bottom:-20px;left:-20px;right:-20px;height:40px;background:#0f0f1a;border-radius:50%;z-index:1}
+.home-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.home-logo{font-size:18px;font-weight:900;background:linear-gradient(90deg,#00e5a0,#00b4d8);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.home-user{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.12);border-radius:22px;padding:6px 14px 6px 7px;cursor:pointer}
+.home-user-av{font-size:20px}.home-user-name{font-size:13px;font-weight:700}
+.xp-bar-wrap{margin-bottom:10px}.xp-labels{display:flex;justify-content:space-between;font-size:11px;opacity:.6;margin-bottom:5px}
+.xp-track{background:rgba(255,255,255,.08);border-radius:10px;height:10px;overflow:hidden}
+.xp-fill{background:linear-gradient(90deg,#00c896,#00e5a0);border-radius:10px;height:100%;transition:width .8s cubic-bezier(.34,1.56,.64,1)}
+.stats-row{display:flex;gap:7px;flex-wrap:wrap}
+.stat-pill{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:5px 11px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:5px}
+.daily-banner{background:linear-gradient(135deg,#00897b,#004d40);margin:12px 16px 0;border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;box-shadow:0 4px 16px rgba(0,137,123,.3);position:relative;z-index:2;animation:slideUp .4s ease both}
+.daily-banner-em{font-size:32px}.daily-banner-body{flex:1;color:#fff}
+.daily-banner-title{font-size:14px;font-weight:900}.daily-banner-sub{font-size:11px;opacity:.7;margin-top:2px}
+.daily-banner-xp{background:rgba(255,255,255,.2);border-radius:14px;padding:6px 14px;font-size:13px;font-weight:900;color:#fff}
+.daily-banner.done{opacity:.5;cursor:default}
+.path-wrap{flex:1;overflow-y:auto;padding:20px 0 90px;scroll-behavior:smooth;background:#0f0f1a}
+.grp-hdr{display:flex;align-items:center;gap:10px;padding:14px 18px 6px}
+.grp-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}.grp-title{font-size:13px;font-weight:700;color:#666}.grp-line{flex:1;height:1.5px;background:#1a1a2e}
+.path-nodes{display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 0 10px}
+.node{display:flex;flex-direction:column;align-items:center;cursor:pointer;padding:6px 8px;position:relative;transition:transform .2s}
+.node:active{transform:scale(1.05)}
+.node:nth-child(odd){margin-right:80px}.node:nth-child(even){margin-left:80px}
+.node-circle{width:66px;height:66px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.node-big{font-size:24px;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.3)}
+.node-name{font-size:10px;font-weight:700;margin-top:4px;text-align:center;max-width:110px;line-height:1.4;color:#888}
+.node-stars{font-size:10px;margin-top:3px;letter-spacing:1px}
+.node-lock{position:absolute;bottom:-2px;right:-2px;background:#444;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px}
+.n-done .node-circle{background:linear-gradient(135deg,#00c896,#009973);box-shadow:0 6px 16px rgba(0,200,150,.3)}.n-done .node-name{color:#00c896}
+.n-active .node-circle{background:linear-gradient(135deg,#00b4d8,#0077b6);box-shadow:0 6px 16px rgba(0,180,216,.4);animation:nodeGlow 2s ease infinite}.n-active .node-name{color:#00b4d8;font-weight:900}
+.n-review .node-circle{background:linear-gradient(135deg,#ff9800,#f57c00);animation:reviewPulse 2s ease infinite}.n-review .node-name{color:#ff9800}
+.n-locked .node-circle{background:linear-gradient(135deg,#2a2a3a,#1a1a2a)}.n-locked .node-big{color:rgba(255,255,255,.3)}.n-locked .node-name{color:#444}
+
+/* Bottom Nav */
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#0a0a14;border-top:1px solid #1a1a2e;display:flex;padding:6px 0 env(safe-area-inset-bottom,12px);z-index:50}
+.bn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;color:#555;font-size:9px;font-weight:700;transition:all .2s}
+.bn.on{color:#00c896}.bn.on .bn-icon{transform:scale(1.15)}
+.bn-icon{font-size:21px;transition:transform .2s}
+
+/* Lesson */
+.les-hdr{background:#0f0f1a;padding:14px 16px;display:flex;align-items:center;gap:12px;border-bottom:1.5px solid #1a1a2e}
+.exit-btn{background:#1a1a2e;border:none;border-radius:50%;width:36px;height:36px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#888;flex-shrink:0}
+.les-info{flex:1}.les-title{font-size:15px;font-weight:700;color:#fff}.les-step{font-size:11px;color:#555;margin-top:2px}
+.hearts{font-size:16px;letter-spacing:1px}
+.prog-bar-wrap{padding:0 0 2px;background:#0f0f1a}.prog-bar{height:8px;background:#1a1a2e;border-radius:0 0 4px 4px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,#00c896,#00e5a0);transition:width .5s cubic-bezier(.34,1.56,.64,1);border-radius:0 4px 4px 0}
+.les-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:13px;padding-bottom:30px;background:#0f0f1a}
+.card{background:#1a1a2e;border-radius:22px;padding:20px;box-shadow:0 2px 16px rgba(0,0,0,.2);border:1.5px solid #252540}
+.card.center{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.grammar-box{font-size:13px;color:#ccc;background:linear-gradient(135deg,#1a1a3a,#12122a);border:1.5px solid #3a3a5a;border-radius:14px;padding:14px;width:100%;line-height:1.8;margin-top:8px}
+.grammar-box .gtitle{font-size:14px;font-weight:900;color:#ffd600;margin-bottom:6px}
+.grammar-box code{background:#252540;padding:2px 6px;border-radius:6px;color:#00e5a0;font-family:'Rubik',monospace;font-size:12px}
+.mcq-prompt{font-size:16px;font-weight:700;color:#fff;text-align:center;line-height:1.5}
+.mcq-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mcq-opt{padding:14px 10px;border:2.5px solid #252540;border-radius:16px;font-size:13px;font-weight:700;color:#fff;background:#1a1a2e;cursor:pointer;text-align:center;font-family:'Rubik',sans-serif;box-shadow:0 3px 0 #0f0f1a;transition:all .15s}
+.mcq-opt:active:not(:disabled){transform:translateY(1px)}
+.mcq-opt.ok{border-color:#00c896;background:rgba(0,200,150,.1);color:#00e5a0;animation:bounceIn .4s ease}
+.mcq-opt.no{border-color:#ff4b4b;background:rgba(255,75,75,.1);color:#ff6b6b;animation:shake .4s ease}
+.mcq-opt.full{grid-column:1/-1}
+.ex-card{background:#12122a;border-radius:16px;padding:14px;border:1px solid #252540;margin-top:6px}
+.ex-en{font-size:15px;font-weight:700;color:#ccc;line-height:1.6}
+.fill-card{background:#1a1a2e;border-radius:22px;padding:20px;border:1.5px solid #252540}
+.fill-sentence{font-size:17px;font-weight:700;color:#fff;line-height:2;margin-bottom:12px}
+.fill-blank{display:inline-block;border-bottom:3px solid #00c896;min-width:80px;color:#00e5a0;font-weight:900;padding:0 4px}
+.fill-input-row{display:flex;gap:10px;margin-top:12px}
+.fill-input{flex:1;border:2.5px solid #252540;border-radius:14px;padding:12px 16px;font-size:15px;font-weight:700;font-family:'Rubik',sans-serif;outline:none;background:#0f0f1a;color:#fff}
+.fill-input:focus{border-color:#00c896}
+.fill-input.ok-inp{border-color:#00c896;background:rgba(0,200,150,.1);color:#00e5a0}
+.fill-input.no-inp{border-color:#ff4b4b;background:rgba(255,75,75,.1);animation:shake .3s ease}
+.fill-check{padding:12px 18px;background:#00c896;color:#0a0a14;border:none;border-radius:14px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Rubik',sans-serif;box-shadow:0 4px 0 #009973}
+.act-btn{width:100%;padding:15px;border:none;border-radius:16px;font-size:16px;font-weight:700;cursor:pointer;font-family:'Rubik',sans-serif;margin-top:8px;transition:all .15s}
+.act-btn.go{background:#00c896;color:#0a0a14;box-shadow:0 4px 0 #009973}
+.act-btn.go:active{transform:translateY(2px);box-shadow:0 2px 0 #009973}
+.act-btn.off{background:#2a2a4a;color:#555;cursor:default}
+.listen-item{display:flex;align-items:center;gap:13px;background:#1a1a2e;border-radius:16px;padding:13px 16px;cursor:pointer;border:2px solid #252540}
+.listen-item:active{border-color:#00c896}
+.li-em{font-size:28px;flex-shrink:0}.li-body{flex:1}.li-en{font-size:15px;font-weight:700;color:#fff}
+.li-def{font-size:12px;color:#888;margin-top:2px}
+
+/* Game Over */
+.go-bg{flex:1;background:linear-gradient(180deg,#1a0000,#0f0f1a);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:16px}
+.go-em{font-size:64px;animation:bounceIn .5s ease both}.go-title{font-size:22px;font-weight:900;color:#ff6b6b}
+.go-sub{font-size:14px;color:#888;text-align:center}
+.go-btns{display:flex;flex-direction:column;gap:10px;width:100%;margin-top:8px}
+.go-btn{padding:14px;border:none;border-radius:16px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Rubik',sans-serif;width:100%}
+.go-btn.retry{background:#00c896;color:#0a0a14}.go-btn.home{background:#2a2a4a;color:#aaa}
+.review-list{display:flex;flex-direction:column;gap:8px;width:100%;max-height:180px;overflow-y:auto}
+.review-item{background:rgba(255,255,255,.05);border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;color:#fff}
+
+/* Tab */
+.tab-body{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;padding-bottom:90px;background:#0f0f1a}
+.tab-hdr{background:#0a2440;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}
+.tab-hdr-title{flex:1;font-size:17px;font-weight:700}
+.search-bar{border:2px solid #252540;border-radius:14px;padding:10px 14px;font-size:14px;font-family:'Rubik',sans-serif;width:100%;outline:none;background:#1a1a2e;color:#fff}
+.search-bar:focus{border-color:#00c896}
+
+/* Vocab */
+.vocab-card{background:#1a1a2e;border-radius:18px;padding:14px;border:1.5px solid #252540;cursor:pointer;display:flex;gap:12px;align-items:center}
+.vocab-card:active{border-color:#00c896}
+.vc-term{font-size:15px;font-weight:900;color:#00e5a0}.vc-def{font-size:12px;color:#888;margin-top:2px}
+.vc-mastery{font-size:11px;font-weight:700;color:#ffd600;background:#2a2a1a;border-radius:10px;padding:3px 8px;white-space:nowrap}
+.vc-custom{border-left:3px solid #ff9800}
+.vc-del{font-size:18px;color:#555;cursor:pointer;padding:4px}
+
+/* Flashcard */
+.fc-wrap{perspective:800px;width:100%;min-height:200px;cursor:pointer;margin:8px 0}
+.fc-inner{width:100%;min-height:200px;transition:transform .5s;transform-style:preserve-3d;position:relative}
+.fc-wrap.flipped .fc-inner{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px}
+.fc-front{background:linear-gradient(135deg,#00b4d8,#0077b6);color:#fff}
+.fc-front-term{font-size:22px;font-weight:900}.fc-front-hint{font-size:13px;opacity:.7}
+.fc-back{background:linear-gradient(135deg,#00c896,#009973);color:#fff;transform:rotateY(180deg)}
+.fc-back-def{font-size:18px;font-weight:700;text-align:center}.fc-back-ex{font-size:13px;opacity:.8;text-align:center;margin-top:4px}
+.fc-counter{font-size:12px;color:#888;text-align:center;margin-bottom:4px}
+.mastery-row{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px}
+.mastery-slider{flex:1;accent-color:#00c896;height:6px}
+.mastery-num{font-size:16px;font-weight:900;color:#ffd600;min-width:28px;text-align:center}
+
+/* Speech */
+.speak-card{background:linear-gradient(135deg,#1a1a3a,#12122a);border:2px solid #3a3a5a;border-radius:22px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.speak-target{font-size:18px;font-weight:700;color:#fff;text-align:center;line-height:1.6;padding:8px 16px;background:#252540;border-radius:14px;width:100%}
+.speak-listen-btn{font-size:36px;cursor:pointer;padding:8px}
+.mic-btn{width:80px;height:80px;border-radius:50%;border:none;font-size:36px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.mic-btn.idle{background:linear-gradient(135deg,#ff4b4b,#cc0000);color:#fff;box-shadow:0 6px 0 #990000}
+.mic-btn.recording{background:#ff4b4b;color:#fff;animation:micPulse 1s infinite}
+.mic-btn.ok{background:#00c896;color:#0a0a14}
+.mic-btn.fail{background:#ff9800;color:#0a0a14}
+.speak-result{font-size:15px;font-weight:700;text-align:center;min-height:24px;padding:8px;border-radius:12px;width:100%}
+.speak-result.heard{background:#252540;color:#00b4d8}
+.speak-result.match{background:rgba(0,200,150,.1);color:#00e5a0}
+.speak-result.nomatch{background:rgba(255,75,75,.1);color:#ff6b6b}
+.no-speech{font-size:13px;color:#ff9800;text-align:center;background:rgba(255,152,0,.1);border-radius:12px;padding:10px;margin-top:4px}
+
+/* Sentence builder */
+.sent-answer{min-height:56px;border:2.5px dashed #333;border-radius:16px;padding:10px;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.sent-answer.correct{border-color:#00c896;background:rgba(0,200,150,.05)}
+.sent-answer.wrong{border-color:#ff4b4b;background:rgba(255,75,75,.05)}
+.sent-word-bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:8px 0}
+.sent-word{padding:8px 14px;background:#252540;border:2px solid #3a3a5a;border-radius:12px;font-size:13px;font-weight:700;color:#fff;cursor:pointer;transition:all .15s}
+.sent-word:active{transform:scale(.95)}
+.sent-word.used{opacity:.25;pointer-events:none}
+.sent-placed{padding:6px 12px;background:#00b4d8;color:#0a0a14;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer}
+
+/* Match */
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.match-item{padding:12px 8px;border:2.5px solid #252540;border-radius:14px;font-size:12px;font-weight:700;color:#fff;background:#1a1a2e;cursor:pointer;text-align:center;transition:all .2s;min-height:48px;display:flex;align-items:center;justify-content:center}
+.match-item.sel{border-color:#00b4d8;background:rgba(0,180,216,.1);color:#00b4d8}
+.match-item.matched{border-color:#00c896;background:rgba(0,200,150,.1);color:#00c896;opacity:.5;pointer-events:none}
+.match-item.wrong{border-color:#ff4b4b;animation:shake .4s ease}
+
+/* Dictation */
+.dict-play-btn{width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,#00b4d8,#0077b6);border:none;font-size:32px;cursor:pointer;color:#fff;box-shadow:0 4px 0 #005a8c;display:flex;align-items:center;justify-content:center;margin:8px auto}
+.dict-play-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #005a8c}
+
+/* Unseen */
+.reading-card{background:#1a1a2e;border-radius:22px;padding:20px;border:1.5px solid #252540;margin-bottom:8px}
+.reading-title{font-size:16px;font-weight:900;color:#00b4d8;margin-bottom:4px}
+.reading-meta{font-size:11px;color:#666;margin-bottom:12px}
+.reading-text{font-size:14px;color:#ccc;line-height:1.9;margin-bottom:16px}.reading-text b{color:#00e5a0}
+
+/* Writing */
+.write-area{width:100%;min-height:200px;border:2.5px solid #252540;border-radius:18px;padding:16px;font-size:14px;font-family:'Rubik',sans-serif;outline:none;background:#12122a;color:#fff;line-height:1.8;resize:vertical}
+.write-area:focus{border-color:#00c896}
+.write-prompt-box{background:linear-gradient(135deg,#1a1a3a,#12122a);border:1.5px solid #3a3a5a;border-radius:18px;padding:16px}
+.write-prompt-title{font-size:15px;font-weight:900;color:#00b4d8;margin-bottom:8px}
+.write-required{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.write-req-word{background:#252540;border:1.5px solid #3a3a5a;border-radius:10px;padding:4px 10px;font-size:12px;font-weight:700;color:#ffd600}
+.write-req-word.used{background:rgba(0,200,150,.15);border-color:#00c896;color:#00e5a0}
+.ai-review{background:#1a1a2e;border-radius:22px;padding:20px;border:1.5px solid #00c896;margin-top:12px}
+.ai-review-title{font-size:14px;font-weight:900;color:#00c896;margin-bottom:8px}
+.ai-review-body{font-size:13px;color:#ccc;line-height:1.8;white-space:pre-wrap}
+.ai-loading{text-align:center;padding:20px;color:#888;animation:pulse 1.5s infinite}
+
+/* ═══ AI CHAT ═══ */
+.chat-wrap{flex:1;display:flex;flex-direction:column;background:#0f0f1a}
+.chat-messages{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;padding-bottom:20px}
+.chat-msg{max-width:85%;padding:12px 16px;border-radius:18px;font-size:14px;line-height:1.6;animation:slideUp .25s ease both}
+.chat-msg.ai{background:#1a1a2e;border:1px solid #252540;color:#ccc;align-self:flex-start;border-bottom-left-radius:4px}
+.chat-msg.user{background:linear-gradient(135deg,#00b4d8,#0077b6);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.chat-msg .correction{background:rgba(255,152,0,.15);border:1px solid rgba(255,152,0,.3);border-radius:10px;padding:6px 10px;margin-top:8px;font-size:12px;color:#ffb74d}
+.chat-msg .correction b{color:#ff9800}
+.chat-msg b{color:#00e5a0}
+.chat-input-row{display:flex;gap:8px;padding:10px 14px;background:#0a0a14;border-top:1px solid #1a1a2e}
+.chat-input{flex:1;border:2px solid #252540;border-radius:16px;padding:10px 14px;font-size:14px;font-family:'Rubik',sans-serif;outline:none;background:#1a1a2e;color:#fff;resize:none;max-height:80px}
+.chat-input:focus{border-color:#00c896}
+.chat-send{width:44px;height:44px;border-radius:50%;background:#00c896;border:none;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#0a0a14;flex-shrink:0}
+.chat-send:active{transform:scale(.9)}
+.chat-typing{color:#888;font-size:13px;padding:8px 14px;animation:typing 1.5s infinite}
+.chat-topics{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0}
+.chat-topic{padding:8px 14px;background:#252540;border:1.5px solid #3a3a5a;border-radius:14px;font-size:12px;font-weight:700;color:#00b4d8;cursor:pointer}
+.chat-topic:active{background:#3a3a5a}
+
+/* Sections */
+.sec-card{background:#1a1a2e;border-radius:20px;padding:18px;border:1.5px solid #252540;margin-bottom:10px}
+.sec-card-t{font-size:13px;font-weight:700;color:#666;margin-bottom:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mstat{background:#12122a;border-radius:14px;padding:14px;text-align:center;border:1.5px solid #252540}
+.mstat-n{font-size:28px;font-weight:900;color:#00c896}.mstat-l{font-size:11px;color:#555;margin-top:3px}
+.ach-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.ach-badge{display:flex;flex-direction:column;align-items:center;gap:6px;background:#1a1a2e;border-radius:18px;padding:14px 8px;border:2px solid #252540;text-align:center}
+.ach-badge.earned{border-color:#00c896;background:rgba(0,200,150,.05)}
+.ach-badge.locked{opacity:.3;filter:grayscale(1)}
+.ach-em{font-size:32px}.ach-title{font-size:10px;font-weight:700;color:#fff}.ach-desc{font-size:9px;color:#555}
+.ach-popup{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#00c896,#00e5a0);color:#0a0a14;border-radius:22px;padding:14px 24px;font-size:14px;font-weight:900;display:flex;align-items:center;gap:10px;z-index:1100;box-shadow:0 8px 30px rgba(0,200,150,.5);animation:bounceIn .5s ease both}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(16px);background:rgba(0,200,150,.9);color:#0a0a14;padding:11px 22px;border-radius:22px;font-size:13px;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;z-index:300;font-family:'Rubik',sans-serif;font-weight:700}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.feat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.feat-card{background:#1a1a2e;border-radius:18px;padding:18px 14px;border:1.5px solid #252540;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;text-align:center;transition:all .2s}
+.feat-card:active{border-color:#00c896;transform:scale(.97)}
+.feat-card-em{font-size:32px}.feat-card-title{font-size:13px;font-weight:700;color:#fff}.feat-card-sub{font-size:10px;color:#666}
+.toggle{width:48px;height:28px;border-radius:14px;background:#333;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
+.toggle.on{background:#00c896}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.3);transition:left .2s}
+.toggle.on::after{left:23px}
+.set-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #1a1a2e}
+.set-row:last-child{border-bottom:none}
+.set-row-label{font-size:13px;font-weight:700;color:#fff}.set-row-desc{font-size:11px;color:#555;margin-top:2px}
+.key-status{font-size:12px;font-weight:700;padding:6px 12px;border-radius:10px;text-align:center;margin-top:8px}
+.key-status.ok{background:rgba(0,200,150,.1);color:#00c896}
+.key-status.err{background:rgba(255,75,75,.1);color:#ff6b6b}
+.key-status.testing{background:rgba(255,152,0,.1);color:#ff9800;animation:pulse 1s infinite}
+/* ═══ V8 ADDITIONS ═══ */
+/* Chat categories */
+.chat-cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 0}
+.chat-cat{background:#1a1a2e;border:1.5px solid #252540;border-radius:18px;padding:14px;cursor:pointer;text-align:center;transition:all .2s}
+.chat-cat:active{border-color:#00c896;transform:scale(.97)}
+.chat-cat-em{font-size:28px;margin-bottom:6px}
+.chat-cat-name{font-size:13px;font-weight:700;color:#fff}
+.chat-cat-desc{font-size:10px;color:#666;margin-top:3px}
+.chat-cat-topics{display:flex;flex-direction:column;gap:8px;padding:8px 0}
+.chat-cat-topic{background:#252540;border:1.5px solid #3a3a5a;border-radius:14px;padding:10px 14px;cursor:pointer;font-size:13px;color:#00b4d8;font-weight:700}
+.chat-cat-topic:active{background:#3a3a5a}
+/* Skip button in lessons */
+.skip-btn{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;padding:6px 14px;font-size:12px;font-weight:700;color:#888;cursor:pointer;font-family:'Rubik',sans-serif;z-index:10}
+.skip-btn:active{background:rgba(255,255,255,.15)}
+.cant-listen{background:#252540;border:1.5px solid #3a3a5a;border-radius:12px;padding:8px 16px;font-size:12px;font-weight:700;color:#ff9800;cursor:pointer;text-align:center;margin-top:8px;font-family:'Rubik',sans-serif}
+.cant-listen:active{background:#3a3a5a}
+/* Accent note */
+.accent-note{background:linear-gradient(135deg,#1a2a1a,#12122a);border:1.5px solid #2a4a2a;border-radius:14px;padding:12px;margin-top:8px;font-size:12px;color:#81c784;line-height:1.6}
+.accent-note b{color:#4caf50}
+/* Writing improvements */
+.write-instructions{background:#12122a;border:1.5px solid #252540;border-radius:14px;padding:14px;margin-bottom:12px;font-size:13px;color:#aaa;line-height:1.7}
+.write-instructions b{color:#00e5a0}
+.write-word-count{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#888;padding:4px 0}
+.write-word-count .wc-num{font-weight:900;color:#00c896}
+.write-req-progress{font-size:11px;color:#ff9800;margin-top:4px}
+/* Heart config */
+.heart-config{display:flex;gap:8px;align-items:center}
+.heart-btn{width:36px;height:36px;border-radius:50%;border:2px solid #252540;background:#1a1a2e;color:#fff;font-size:16px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.heart-btn:active{background:#252540}
+.heart-num{font-size:18px;font-weight:900;color:#ff6b6b;min-width:30px;text-align:center}
+</style></head><body>
+
+<div class="app">
+<div class="sc on" id="scProf"><div class="prof-bg"><div class="prof-logo">🎓 English C1 — Advanced</div><div class="prof-sub">Master advanced English skills</div><div class="prof-grid" id="profGrid"></div></div></div>
+<div class="sc" id="scHome">
+<div class="home-hdr"><div class="home-top"><div class="home-logo">🎓 English C1</div><div class="home-user" onclick="switchProfile()"><span class="home-user-av" id="homeAv"></span><span class="home-user-name" id="homeNm"></span></div></div><div class="xp-bar-wrap"><div class="xp-labels"><span id="xpLvl">Level 1</span><span id="xpNum">0 XP</span></div><div class="xp-track"><div class="xp-fill" id="xpFill"></div></div></div><div class="stats-row"><div class="stat-pill">🔥 <span id="stStreak">0</span></div><div class="stat-pill">⭐ <span id="stStars">0</span></div><div class="stat-pill">📚 <span id="stLessons">0</span></div></div></div>
+<div id="dailyArea"></div><div class="path-wrap" id="pathWrap"></div>
+<div class="bnav">
+<div class="bn on" id="navHome" onclick="showHome();setNav('navHome')"><div class="bn-icon">🏠</div>Home</div>
+<div class="bn" id="navLib" onclick="showLibrary();setNav('navLib')"><div class="bn-icon">📖</div>Library</div>
+<div class="bn" id="navChat" onclick="showChat();setNav('navChat')"><div class="bn-icon">💬</div>Chat</div>
+<div class="bn" id="navPrac" onclick="showPractice();setNav('navPrac')"><div class="bn-icon">🎯</div>Practice</div>
+<div class="bn" id="navMore" onclick="showMore();setNav('navMore')"><div class="bn-icon">⋯</div>More</div>
+</div></div>
+<div class="sc" id="scLesson"><div class="les-hdr"><button class="exit-btn" onclick="exitLesson()">✕</button><div class="les-info"><div class="les-title" id="lTitle"></div><div class="les-step" id="lStep"></div></div><div class="hearts" id="lHearts">❤️❤️❤️</div></div><div class="prog-bar-wrap"><div class="prog-bar"><div class="prog-fill" id="lProgFill"></div></div></div><div class="les-body" id="lesBody"></div></div>
+<div class="sc" id="scGameOver"><div class="go-bg"><div class="go-em">💔</div><div class="go-title">Out of hearts!</div><div class="go-sub">Mistakes help you learn!</div><div class="review-list" id="reviewList"></div><div class="go-btns"><button class="go-btn retry" id="goRetry">Try Again 🔄</button><button class="go-btn home" onclick="showHome()">Home 🏠</button></div></div></div>
+<div class="sc" id="scLibrary"><div class="tab-hdr"><button class="exit-btn" onclick="showHome();setNav('navHome')">←</button><div class="tab-hdr-title">📖 Vocabulary Library</div></div><div class="tab-body" id="libBody"></div></div>
+<div class="sc" id="scFlash"><div class="tab-hdr"><button class="exit-btn" onclick="showLibrary();setNav('navLib')">←</button><div class="tab-hdr-title">🃏 Flashcards</div></div><div class="tab-body" id="flashBody"></div></div>
+<div class="sc" id="scPractice"><div class="tab-hdr"><button class="exit-btn" onclick="showHome();setNav('navHome')">←</button><div class="tab-hdr-title">🎯 Practice Zone</div></div><div class="tab-body" id="pracBody"></div></div>
+<div class="sc" id="scUnseen"><div class="tab-hdr"><button class="exit-btn" onclick="showPractice();setNav('navPrac')">←</button><div class="tab-hdr-title" id="unseenTitle">📰 Reading</div></div><div class="tab-body" id="unseenBody"></div></div>
+<div class="sc" id="scWrite"><div class="tab-hdr"><button class="exit-btn" onclick="showPractice();setNav('navPrac')">←</button><div class="tab-hdr-title">✍️ Writing Lab</div></div><div class="tab-body" id="writeBody"></div></div>
+<div class="sc" id="scWriteEx"><div class="tab-hdr"><button class="exit-btn" onclick="showWrite()">←</button><div class="tab-hdr-title" id="writeExTitle">✍️ Writing</div></div><div class="tab-body" id="writeExBody"></div></div>
+<!-- AI Chat -->
+<div class="sc" id="scChat">
+<div class="tab-hdr"><button class="exit-btn" onclick="showHome();setNav('navHome')">←</button><div class="tab-hdr-title">💬 AI Conversation</div><button class="exit-btn" onclick="clearChat()" style="font-size:14px">🗑️</button></div>
+<div class="chat-wrap"><div class="chat-messages" id="chatMsgs"></div><div class="chat-input-row"><textarea class="chat-input" id="chatInput" placeholder="Type in English..." rows="1"></textarea><button class="chat-send" id="chatSend" onclick="sendChat()">➤</button></div></div>
+</div>
+<!-- AI Report -->
+<div class="sc" id="scReport"><div class="tab-hdr"><button class="exit-btn" onclick="showMore();setNav('navMore')">←</button><div class="tab-hdr-title">📊 AI Report</div></div><div class="tab-body" id="reportBody"></div></div>
+<!-- More -->
+<div class="sc" id="scMore"><div class="tab-hdr"><button class="exit-btn" onclick="showHome();setNav('navHome')">←</button><div class="tab-hdr-title">⚙️ More</div></div><div class="tab-body" id="moreBody"></div></div>
+<div class="toast" id="toast"></div>
+</div>
+<script>
+const U=[
+{id:'u1',n:'Phrasal Verbs I',em:'🔗',c:'#00897b',ls:[
+{id:'pv1',t:'come across / come up with',em:'💡',gr:'<b>Phrasal verbs</b> combine a verb + particle (adverb/preposition) to create a new meaning. <code>come across</code> = verb "come" + particle "across". The meaning is NOT predictable from the individual words.',w:[{t:'come across',d:'find by chance',x:'I came across an old letter.'},{t:'come up with',d:'think of / invent',x:'She came up with a brilliant solution.'}],mc:[{q:'I ___ an interesting article online.',o:['came across','came up with','came out','came down'],a:0},{q:'We need to ___ a new strategy.',o:['come across','come down to','come up with','come out'],a:2}],fi:[{s:'She ___ ___ ___ a creative idea.',a:'came up with'}]},
+{id:'pv2',t:'put off / put up with',em:'⏰',gr:'<b>Separable vs inseparable phrasal verbs:</b> <code>put off</code> is <b>separable</b> — you can say "put it off" or "put off the meeting". <code>put up with</code> is <b>inseparable</b> — you must keep the particles together: "put up with it" (NOT "put it up with").',w:[{t:'put off',d:'delay / postpone',x:'Stop putting off your homework!'},{t:'put up with',d:'tolerate',x:"I can't put up with this noise."}],mc:[{q:"Don't ___ the decision any longer.",o:['put off','put up','put out','put down'],a:0},{q:'How do you ___ his rudeness?',o:['put off','put up with','put down','put out'],a:1}],fi:[{s:"We've been ___ ___ the meeting for weeks.",a:'putting off'}]},
+{id:'pv3',t:'look into / look up to',em:'🔍',gr:'<b>Particle changes meaning:</b> "look" + different particles = completely different meanings. <code>look into</code> = investigate. <code>look up to</code> = admire. <code>look after</code> = care for. <code>look down on</code> = despise.',w:[{t:'look into',d:'investigate',x:'The police are looking into the matter.'},{t:'look up to',d:'admire / respect',x:'Children look up to their parents.'}],mc:[{q:'The committee will ___ the complaint.',o:['look up to','look into','look after','look down on'],a:1},{q:'She has always ___ her grandmother.',o:['looked into','looked after','looked up to','looked down on'],a:2}],fi:[{s:'We need to ___ ___ this issue.',a:'look into'}]},
+{id:'pv4',t:'bring up / break down',em:'📢',gr:'<b>Multiple meanings:</b> Many phrasal verbs have 2+ meanings depending on context. <code>bring up</code> = mention a topic OR raise children. <code>break down</code> = stop working (machine) OR collapse emotionally OR analyze into parts.',w:[{t:'bring up',d:'mention / raise children',x:"Don't bring up politics at dinner."},{t:'break down',d:'stop working / collapse',x:'The car broke down.'}],mc:[{q:'She was ___ by a single mother.',o:['brought up','broken down','brought out','broken up'],a:0},{q:'Negotiations ___ over salary.',o:['brought up','broke out','broke down','brought out'],a:2}],fi:[{s:'He ___ ___ the subject during the meeting.',a:'brought up'}]},
+{id:'pv5',t:'turn down / turn out',em:'🚪',gr:'<b>Phrasal verb tenses:</b> Phrasal verbs conjugate like regular/irregular verbs. <code>turn down</code> → turned down (past) → has turned down (perfect). The particle stays the same.',w:[{t:'turn down',d:'reject / refuse',x:'She turned down the offer.'},{t:'turn out',d:'prove to be / result',x:'It turned out he was right.'}],mc:[{q:'He ___ the invitation politely.',o:['turned out','turned down','turned up','turned off'],a:1},{q:'The party ___ to be a huge success.',o:['turned down','turned off','turned up','turned out'],a:3}],fi:[{s:'Everything ___ ___ fine in the end.',a:'turned out'}]},
+{id:'pv6',t:'carry out / carry on',em:'⚡',gr:'<b>Formal register:</b> <code>carry out</code> is commonly used in formal/academic English as an alternative to "do" or "perform". "The experiment was carried out" sounds more academic than "The experiment was done."',w:[{t:'carry out',d:'perform / execute',x:'They carried out an investigation.'},{t:'carry on',d:'continue',x:'Carry on with your work.'}],mc:[{q:'The team ___ the experiment.',o:['carried on','carried out','carried away','carried off'],a:1},{q:'We must ___ despite difficulties.',o:['carry out','carry off','carry on','carry away'],a:2}],fi:[{s:'The government plans to ___ ___ reforms.',a:'carry out'}]},
+{id:'pv7',t:'give up / give in',em:'🏳️',gr:'<b>give up vs give in:</b> <code>give up</code> = stop trying completely (permanent surrender). <code>give in</code> = yield to pressure/demands (temporary concession). "I gave up smoking" vs "She gave in to his request."',w:[{t:'give up',d:'stop trying / quit',x:'Never give up on your dreams.'},{t:'give in',d:'surrender / yield',x:'After hours of arguing, she gave in.'}],mc:[{q:'He refused to ___ even when tough.',o:['give in','give up','give out','give away'],a:1},{q:"The company ___ to the union's demands.",o:['gave up','gave out','gave away','gave in'],a:3}],fi:[{s:"Don't ___ ___ — you're almost there!",a:'give up'}]},
+{id:'pv8',t:'run out of / run into',em:'🏃',gr:'<b>Three-word phrasal verbs:</b> Some phrasal verbs have TWO particles: <code>run out of</code>, <code>put up with</code>, <code>look forward to</code>. These are always inseparable.',w:[{t:'run out of',d:'have no more of',x:"We've run out of milk."},{t:'run into',d:'meet by chance / encounter',x:'I ran into my old teacher.'}],mc:[{q:"We're ___ time.",o:['running into','running out of','running over','running down'],a:1},{q:'I ___ an old friend yesterday.',o:['ran out of','ran over','ran into','ran away'],a:2}],fi:[{s:'They ___ ___ several problems.',a:'ran into'}]},
+{id:'pv9',t:'set up / set off',em:'🚀',gr:'<b>Passive phrasal verbs:</b> Many phrasal verbs can be used in passive voice: "The company <b>was set up</b> in 2010." "The alarm <b>was set off</b> by mistake." The particle stays attached to the verb.',w:[{t:'set up',d:'establish / create',x:'They set up a charity.'},{t:'set off',d:'begin a journey / trigger',x:'We set off early.'}],mc:[{q:'She ___ her own business at 25.',o:['set off','set out','set up','set down'],a:2},{q:'They ___ at dawn for the hike.',o:['set up','set off','set out','set down'],a:1}],fi:[{s:'The company was ___ ___ in 2010.',a:'set up'}]},
+{id:'pv10',t:'take over / take on',em:'👑',gr:'<b>Nominalizing phrasal verbs:</b> Many phrasal verbs become nouns: take over → a <b>takeover</b>, break down → a <b>breakdown</b>, set up → a <b>setup</b>. The noun is usually one word or hyphenated.',w:[{t:'take over',d:'gain control of',x:'A new CEO will take over.'},{t:'take on',d:'accept / hire',x:'She took on too many tasks.'}],mc:[{q:'The VP ___ when the president resigned.',o:['took on','took off','took over','took out'],a:2},{q:'They decided to ___ more staff.',o:['take over','take on','take off','take out'],a:1}],fi:[{s:'The company was ___ ___ by a rival.',a:'taken over'}]},
+]},
+{id:'u2',n:'Phrasal Verbs II',em:'🔗',c:'#1565c0',ls:[
+{id:'pv11',t:'figure out / work out',em:'🧩',gr:'<b>Phrasal verbs as synonyms:</b> <code>figure out</code> and <code>work out</code> both mean "solve/understand," but <code>work out</code> also means "exercise" and "succeed." Context determines meaning.',w:[{t:'figure out',d:'understand / solve',x:"I can't figure out this puzzle."},{t:'work out',d:'exercise / succeed',x:'Things will work out.'}],mc:[{q:'Can you ___ what went wrong?',o:['work out','figure out','make out','turn out'],a:1},{q:'Everything ___ perfectly.',o:['figured out','worked out','made out','turned out'],a:1}],fi:[{s:'It took hours to ___ ___ the answer.',a:'figure out'}]},
+{id:'pv12',t:'hold on / hold back',em:'✋',gr:'<b>Imperative phrasal verbs:</b> Phrasal verbs are commonly used as commands: "Hold on!" "Carry on!" "Come in!" "Sit down!" They sound natural and conversational.',w:[{t:'hold on',d:'wait / grip tightly',x:'Hold on a moment, please.'},{t:'hold back',d:'restrain / prevent',x:'She held back her tears.'}],mc:[{q:"___! I'm not ready yet.",o:['Hold back','Hold on','Hold up','Hold out'],a:1},{q:"Don't ___! Tell me what you think.",o:['hold on','hold up','hold back','hold out'],a:2}],fi:[{s:"He couldn't ___ ___ his laughter.",a:'hold back'}]},
+{id:'pv13',t:'get along / get over',em:'🤝',gr:'<b>get + particle patterns:</b> "get" combines with many particles: get along (relate), get over (recover), get by (manage), get through (endure), get away with (escape consequence). It is one of the most versatile verbs in English.',w:[{t:'get along with',d:'have a good relationship',x:'Do you get along with colleagues?'},{t:'get over',d:'recover from',x:'It took months to get over the breakup.'}],mc:[{q:"They don't ___ very well.",o:['get over','get along','get by','get through'],a:1},{q:'You need to ___ your fear.',o:['get along','get by','get over','get through'],a:2}],fi:[{s:'She finally ___ ___ her disappointment.',a:'got over'}]},
+{id:'pv14',t:'make up / make out',em:'🎭',gr:'<b>Context-dependent meanings:</b> <code>make up</code> has 4+ meanings: invent (a story), reconcile (after a fight), apply cosmetics, compose/constitute. Always check context!',w:[{t:'make up',d:'invent / reconcile',x:'He made up an excuse.'},{t:'make out',d:'see/hear with difficulty',x:"I can't make out the sign."}],mc:[{q:'She ___ a story about aliens.',o:['made out','made up','made off','made over'],a:1},{q:'Can you ___ the writing?',o:['make up','make off','make out','make over'],a:2}],fi:[{s:'They argued but ___ ___ the next day.',a:'made up'}]},
+{id:'pv15',t:'go through / go ahead',em:'🚶',gr:'<b>Phrasal verbs in business English:</b> <code>go ahead</code> is extremely common in professional contexts: "Go ahead with the presentation." "The merger is going ahead." It signals permission or progress.',w:[{t:'go through',d:'experience / examine',x:"She's going through a difficult time."},{t:'go ahead',d:'proceed',x:'Go ahead with the plan.'}],mc:[{q:'He ___ all the documents carefully.',o:['went ahead','went through','went along','went over'],a:1},{q:"___! I'll catch up later.",o:['Go through','Go along','Go ahead','Go over'],a:2}],fi:[{s:'The project is ___ ___ as planned.',a:'going ahead'}]},
+{id:'pv16',t:'stand for / stand out',em:'🌟',gr:'<b>Acronyms use "stand for":</b> When explaining abbreviations, always use <code>stand for</code>: "NASA stands for National Aeronautics and Space Administration." Never say "means" for acronyms in formal English.',w:[{t:'stand for',d:'represent / symbolize',x:'UN stands for United Nations.'},{t:'stand out',d:'be noticeable',x:'Her red dress made her stand out.'}],mc:[{q:'What does NASA ___?',o:['stand out','stand for','stand by','stand up'],a:1},{q:'His talent makes him ___.',o:['stand for','stand by','stand out','stand up'],a:2}],fi:[{s:'She really ___ ___ in the interview.',a:'stood out'}]},
+{id:'pv17',t:'fall behind / fall through',em:'📉',gr:'<b>Negative outcomes:</b> Many phrasal verbs with <code>fall</code> describe negative situations: fall behind (lag), fall through (fail), fall apart (disintegrate), fall out (quarrel). This pattern helps predict meaning.',w:[{t:'fall behind',d:'fail to keep up',x:"Don't fall behind on payments."},{t:'fall through',d:'fail to happen',x:'The deal fell through.'}],mc:[{q:"If you miss class, you'll ___.",o:['fall through','fall out','fall behind','fall off'],a:2},{q:'Their plans ___.',o:['fell behind','fell through','fell out','fell off'],a:1}],fi:[{s:'The merger ___ ___ due to disagreements.',a:'fell through'}]},
+{id:'pv18',t:'point out / rule out',em:'👉',gr:'<b>Phrasal verbs in academic writing:</b> <code>point out</code> and <code>rule out</code> are acceptable even in formal academic English. "The author points out that..." "This evidence rules out..."',w:[{t:'point out',d:'draw attention to',x:'She pointed out a mistake.'},{t:'rule out',d:'eliminate as possibility',x:'The doctor ruled out a serious illness.'}],mc:[{q:'He ___ that the deadline had passed.',o:['ruled out','pointed out','pointed up','ruled in'],a:1},{q:"We can't ___ rain.",o:['point out','rule out','point up','rule in'],a:1}],fi:[{s:'Police have not ___ ___ foul play.',a:'ruled out'}]},
+{id:'pv19',t:'pick up / drop off',em:'🚗',gr:'<b>Informal learning:</b> <code>pick up</code> meaning "learn" implies informal/natural acquisition: "She picked up Spanish in Madrid" (learned naturally, not in a classroom). Compare with "study" or "learn formally."',w:[{t:'pick up',d:'collect / learn informally',x:'She picked up Spanish in Madrid.'},{t:'drop off',d:'deliver / decrease',x:'Can you drop me off?'}],mc:[{q:"I'll ___ you at 8.",o:['pick up','drop off','pick out','drop out'],a:0},{q:'Sales ___ dramatically.',o:['picked up','dropped off','picked out','dropped out'],a:1}],fi:[{s:'He ___ ___ guitar really quickly.',a:'picked up'}]},
+{id:'pv20',t:'cut down on / cut off',em:'✂️',gr:'<b>Health/lifestyle collocations:</b> <code>cut down on</code> is the standard phrasal verb for reducing consumption: "cut down on sugar/caffeine/alcohol/screen time." More natural than "reduce my intake of."',w:[{t:'cut down on',d:'reduce the amount of',x:'You should cut down on sugar.'},{t:'cut off',d:'disconnect / interrupt',x:'The storm cut off electricity.'}],mc:[{q:"I'm trying to ___ caffeine.",o:['cut off','cut down on','cut out','cut up'],a:1},{q:'He was ___ mid-speech.',o:['cut down on','cut off','cut out','cut up'],a:1}],fi:[{s:'She ___ ___ ___ eating junk food.',a:'cut down on'}]},
+]},
+{id:'u3',n:'Idioms & Expressions',em:'💬',c:'#7b1fa2',ls:[
+{id:'id1',t:'Piece of cake / Break the ice',em:'🎂',gr:'<b>Idioms</b> are fixed expressions whose meaning cannot be understood from individual words. <code>a piece of cake</code> has nothing to do with cake — it means "very easy." Idioms must be memorized as whole units.',w:[{t:'a piece of cake',d:'something very easy',x:'The exam was a piece of cake.'},{t:'break the ice',d:'make people comfortable socially',x:'A joke can break the ice.'}],mc:[{q:'"That test was ___!" (easy)',o:['a piece of cake','the last straw','a long shot','cold turkey'],a:0},{q:'To relax strangers, try to ___.',o:['hit the nail','break the ice','bite the bullet','call it a day'],a:1}],fi:[{s:'Learning to drive was a ___ ___ ___ for her.',a:'piece of cake'}]},
+{id:'id2',t:'Hit the nail / Under the weather',em:'🔨',gr:'<b>Body/health idioms:</b> English has many idioms related to health: <code>under the weather</code> (slightly ill), <code>on the mend</code> (recovering), <code>a clean bill of health</code> (certified healthy).',w:[{t:'hit the nail on the head',d:'be exactly right',x:'You hit the nail on the head.'},{t:'under the weather',d:'feeling slightly ill',x:"I'm under the weather today."}],mc:[{q:'Your analysis really ___.',o:['hit the nail on the head','was under the weather','bit the bullet','cost an arm and a leg'],a:0},{q:"She's ___ today.",o:['hitting the books','over the moon','under the weather','on cloud nine'],a:2}],fi:[{s:"He's been ___ ___ ___ all week.",a:'under the weather'}]},
+{id:'id3',t:'The last straw / Bite the bullet',em:'🦷',gr:'<b>Idiom origins:</b> <code>the last straw</code> comes from "the straw that broke the camel\'s back." <code>bite the bullet</code> comes from soldiers biting on bullets during surgery without anesthesia. Knowing origins helps remember meanings.',w:[{t:'the last straw',d:'final problem making a situation unbearable',x:'His rudeness was the last straw.'},{t:'bite the bullet',d:'accept something difficult bravely',x:'I bit the bullet and asked for a raise.'}],mc:[{q:'When she insulted my family, that was ___.',o:['biting the bullet','the last straw','a piece of cake','breaking the ice'],a:1},{q:'You need to ___ and go to the dentist.',o:['break the ice','hit the books','bite the bullet','call it a day'],a:2}],fi:[{s:"It's time to ___ ___ ___ and start.",a:'bite the bullet'}]},
+{id:'id4',t:'Cost an arm and a leg / On cloud nine',em:'☁️',gr:'<b>Exaggeration idioms (hyperbole):</b> Many idioms use extreme exaggeration: <code>cost an arm and a leg</code> (extremely expensive), <code>wait forever</code>, <code>a million times</code>. This is characteristic of informal English.',w:[{t:'cost an arm and a leg',d:'be very expensive',x:'That car cost an arm and a leg.'},{t:'on cloud nine',d:'extremely happy',x:'She was on cloud nine.'}],mc:[{q:'The wedding ___.',o:['was on cloud nine','hit the nail','cost an arm and a leg','broke the ice'],a:2},{q:'After winning, he was ___.',o:['under the weather','on cloud nine','biting the bullet','the last straw'],a:1}],fi:[{s:"She's been ___ ___ ___ since getting engaged.",a:'on cloud nine'}]},
+{id:'id5',t:'Beat around the bush / Let the cat out',em:'🐱',gr:'<b>Communication idioms:</b> <code>beat around the bush</code> = avoid being direct. <code>let the cat out of the bag</code> = reveal a secret. <code>spill the beans</code> = tell a secret. <code>get straight to the point</code> = be direct.',w:[{t:'beat around the bush',d:'avoid saying what you mean',x:'Stop beating around the bush.'},{t:'let the cat out of the bag',d:'reveal a secret',x:'Who let the cat out of the bag?'}],mc:[{q:"Don't ___. Be direct!",o:['let the cat out','beat around the bush','bite the bullet','hit the books'],a:1},{q:'She accidentally ___ about the party.',o:['beat around','hit the nail','let the cat out of the bag','called it a day'],a:2}],fi:[{s:'He tends to ___ ___ ___ ___ instead of being direct.',a:'beat around the bush'}]},
+{id:'id6',t:'Once in a blue moon / Ball in your court',em:'🌙',gr:'<b>Frequency idioms:</b> English has many ways to express frequency idiomatically: <code>once in a blue moon</code> (very rarely), <code>day in day out</code> (every day without change), <code>every now and then</code> (occasionally).',w:[{t:'once in a blue moon',d:'very rarely',x:'We meet once in a blue moon.'},{t:'the ball is in your court',d:"it's your turn to act",x:"I made my offer — ball's in your court."}],mc:[{q:'I eat fast food ___.',o:['ball in my court','once in a blue moon','on cloud nine','a piece of cake'],a:1},{q:'I sent my resume — now ___.',o:['the ball is in their court',"it's a piece of cake","I'm on cloud nine",'I hit the nail'],a:0}],fi:[{s:'She visits her hometown ___ ___ ___ ___ ___.',a:'once in a blue moon'}]},
+{id:'id7',t:'Kill two birds / See eye to eye',em:'👁️',gr:'<b>Agreement/disagreement idioms:</b> <code>see eye to eye</code> = agree. <code>be on the same page</code> = share understanding. <code>beg to differ</code> = politely disagree. <code>agree to disagree</code> = accept different views.',w:[{t:'kill two birds with one stone',d:'achieve two things with one action',x:'Walking to work kills two birds with one stone.'},{t:'see eye to eye',d:'agree completely',x:"We don't see eye to eye on politics."}],mc:[{q:"Let's combine these and ___.",o:['see eye to eye','kill two birds with one stone','beat around','call it a day'],a:1},{q:'They rarely ___.',o:['kill two birds','see eye to eye','beat around','let the cat out'],a:1}],fi:[{s:"We don't ___ ___ ___ ___ on this.",a:'see eye to eye'}]},
+{id:'id8',t:'Blessing in disguise / Miss the boat',em:'⛵',gr:'<b>Opportunity idioms:</b> <code>miss the boat</code> = miss an opportunity. <code>strike while the iron is hot</code> = act at the right moment. <code>a window of opportunity</code> = a limited time to act.',w:[{t:'a blessing in disguise',d:'something bad that becomes good',x:'Losing that job was a blessing in disguise.'},{t:'miss the boat',d:'miss an opportunity',x:'Apply now before you miss the boat!'}],mc:[{q:'Getting fired turned out to be ___.',o:['missing the boat','a blessing in disguise','the last straw','a piece of cake'],a:1},{q:"If you don't act now, you'll ___.",o:['break the ice','miss the boat','bite the bullet','hit the books'],a:1}],fi:[{s:'The delay turned out to be ___ ___ ___ ___.',a:'a blessing in disguise'}]},
+{id:'id9',t:'Speak of the devil / Get cold feet',em:'😈',gr:'<b>Idiom register:</b> Most idioms are <b>informal</b>. Avoid them in academic essays or formal reports. Use them in conversation, emails to friends, and informal writing.',w:[{t:'speak of the devil',d:'said when someone you mentioned appears',x:'Speak of the devil! We were just talking about you.'},{t:'get cold feet',d:'become nervous about something',x:'He got cold feet before the wedding.'}],mc:[{q:'Oh, ___! Here she comes.',o:['get cold feet','speak of the devil','miss the boat','bite the bullet'],a:1},{q:'She ___ about skydiving.',o:['got cold feet','spoke of the devil','missed the boat','broke the ice'],a:0}],fi:[{s:'He ___ ___ ___ and cancelled.',a:'got cold feet'}]},
+{id:'id10',t:'Sit on the fence / Burn bridges',em:'🔥',gr:'<b>Relationship/decision idioms:</b> <code>burn bridges</code> = destroy relationships permanently. <code>mend fences</code> = repair relationships. <code>build bridges</code> = create connections. Notice the construction metaphor.',w:[{t:'sit on the fence',d:'not decide / stay neutral',x:"You can't sit on the fence forever."},{t:'burn bridges',d:'destroy relationships',x:"Don't burn bridges with your old employer."}],mc:[{q:'Stop ___ and decide!',o:['burning bridges','sitting on the fence','missing the boat','biting the bullet'],a:1},{q:'She quit rudely and ___.',o:['sat on the fence','burned bridges','got cold feet','broke the ice'],a:1}],fi:[{s:'Be careful not to ___ ___ when leaving.',a:'burn bridges'}]},
+]},
+{id:'u4',n:'Collocations',em:'🧩',c:'#c62828',ls:[
+{id:'cl1',t:'Make vs Do',em:'⚖️',gr:'<b>Make vs Do rule of thumb:</b> <code>MAKE</code> = create/produce something new (make a decision, make a mistake, make progress). <code>DO</code> = perform an activity/task (do homework, do research, do business). Exceptions exist but this covers ~80% of cases.',w:[{t:'make a decision / do research',d:'make = create; do = perform',x:'Make a decision. Do some research.'}],mc:[{q:'You need to ___ a decision.',o:['do','make','take','get'],a:1},{q:'They ___ extensive research.',o:['made','did','took','got'],a:1}],fi:[{s:'She ___ an excellent impression.',a:'made'}]},
+{id:'cl2',t:'Have / Take collocations',em:'📋',gr:'<b>Have vs Take:</b> British English prefers <code>have</code> (have a bath, have a rest). American English prefers <code>take</code> (take a bath, take a break). Both are correct. In formal English: <code>take</code> implies active choice, <code>have</code> implies experience.',w:[{t:'have a look / take a break',d:'examine / rest',x:'Let me have a look.'},{t:'take responsibility',d:'accept blame or duty',x:'Take responsibility for your actions.'}],mc:[{q:"Let's ___ a break.",o:['have','take','make','do'],a:1},{q:'They ___ an argument.',o:['took','made','had','did'],a:2}],fi:[{s:'You should ___ responsibility.',a:'take'}]},
+{id:'cl3',t:'Strong / Heavy / Deep',em:'💪',gr:'<b>Collocations are word partnerships:</b> Native speakers say <code>strong coffee</code> (NOT "powerful coffee"), <code>heavy rain</code> (NOT "strong rain"), <code>deep sleep</code> (NOT "heavy sleep"). These pairings must be memorized.',w:[{t:'strong coffee / heavy traffic',d:'natural adjective pairings',x:'Strong coffee after heavy traffic.'}],mc:[{q:'There was ___ traffic.',o:['strong','deep','heavy','big'],a:2},{q:'He fell into a ___ sleep.',o:['heavy','strong','big','deep'],a:3}],fi:[{s:'She has a ___ accent.',a:'strong'}]},
+{id:'cl4',t:'Raise / Rise / Arise',em:'📈',gr:'<b>Transitive vs Intransitive:</b> <code>raise</code> (transitive) NEEDS an object: "raise prices." <code>rise</code> (intransitive) has NO object: "prices rise." <code>arise</code> = come into existence: "problems arise." Past forms: raised/rose/arose.',w:[{t:'raise (transitive)',d:'lift/increase (needs object)',x:'They raised prices.'},{t:'rise/arise (intransitive)',d:'go up / occur (no object)',x:'Problems arose.'}],mc:[{q:'The sun ___ in the east.',o:['raises','rises','arises','raise'],a:1},{q:'They ___ awareness.',o:['rose','arose','raised','risen'],a:2}],fi:[{s:'New challenges ___ every day.',a:'arise'}]},
+{id:'cl5',t:'Pay attention / Draw conclusions',em:'🎯',gr:'<b>Verb + noun collocations</b> are fixed pairs where you cannot substitute synonyms: <code>pay</code> attention (NOT give attention), <code>draw</code> conclusions (NOT make conclusions), <code>make</code> a mistake (NOT do a mistake).',w:[{t:'pay attention',d:'concentrate',x:'Pay attention to the details.'},{t:'draw conclusions',d:'form opinions from evidence',x:"Don't draw conclusions too quickly."}],mc:[{q:'Please ___ attention.',o:['give','pay','draw','take'],a:1},{q:'We can ___ conclusions from this.',o:['pay','make','draw','take'],a:2}],fi:[{s:"It's too early to ___ conclusions.",a:'draw'}]},
+{id:'cl6',t:'Commit / Conduct / Reach',em:'🤝',gr:'<b>Academic collocations:</b> These are essential for formal writing: <code>conduct</code> research/a survey/an experiment. <code>commit</code> a crime/an error. <code>reach</code> an agreement/a conclusion. <code>meet</code> a deadline/requirements.',w:[{t:'commit a crime / conduct a survey',d:'commit = perpetrate; conduct = carry out formally',x:'They conducted a survey.'},{t:'reach an agreement / meet a deadline',d:'reach = arrive at; meet = fulfill',x:'They reached an agreement.'}],mc:[{q:'They finally ___ an agreement.',o:['made','reached','committed','conducted'],a:1},{q:'We need to ___ the deadline.',o:['reach','conduct','commit','meet'],a:3}],fi:[{s:'The university ___ extensive research.',a:'conducted'}]},
+{id:'cl7',t:'Utterly / Highly / Deeply',em:'💯',gr:'<b>Adverb + adjective collocations:</b> Certain adverbs pair with specific adjectives: <code>utterly</code> + negative (utterly ridiculous). <code>highly</code> + positive or neutral (highly recommended). <code>deeply</code> + emotional (deeply concerned). <code>bitterly</code> + negative (bitterly disappointed).',w:[{t:'utterly ridiculous / highly unlikely',d:'utterly = completely (negative); highly = very',x:'Utterly ridiculous. Highly unlikely.'}],mc:[{q:"It is ___ unlikely he'll change.",o:['deeply','utterly','highly','bitterly'],a:2},{q:'She was ___ disappointed.',o:['highly','utterly','deeply','bitterly'],a:3}],fi:[{s:'The plan was ___ successful.',a:'highly'}]},
+{id:'cl8',t:'Launch / Pose / Gain',em:'🚀',gr:'<b>Collocations with abstract nouns:</b> <code>pose</code> a threat/question/challenge. <code>launch</code> a campaign/product/attack. <code>gain</code> experience/knowledge/confidence. <code>shed</code> light on something.',w:[{t:'pose a threat / shed light on',d:'pose = present; shed light = clarify',x:'The virus poses a serious threat.'}],mc:[{q:'Climate change ___ a threat.',o:['launches','gains','poses','sheds'],a:2},{q:'She ___ valuable experience.',o:['posed','gained','launched','shed'],a:1}],fi:[{s:'New evidence ___ light on the mystery.',a:'shed'}]},
+{id:'cl9',t:'Bear in mind / Catch one\'s eye',em:'👀',gr:'<b>Fixed expressions:</b> <code>bear in mind</code> is more formal than "remember." <code>catch someone\'s eye</code> works both literally (visual attraction) and figuratively (attract attention/interest). These cannot be modified.',w:[{t:'bear in mind',d:'remember / consider',x:"Bear in mind he's a beginner."},{t:"catch someone's eye",d:'attract attention',x:'The painting caught my eye.'}],mc:[{q:'___ that the deadline is Friday.',o:['Catch your eye','Bear in mind','Draw conclusions','Pay attention'],a:1},{q:'A bright poster ___.',o:['bore in mind','caught my eye','drew conclusions','paid attention'],a:1}],fi:[{s:'Please ___ ___ ___ that parking is limited.',a:'bear in mind'}]},
+{id:'cl10',t:'Take into account / Pave the way',em:'🛤️',gr:'<b>Formal expression pairs:</b> <code>take into account</code> = consider (formal). <code>take into consideration</code> = even more formal synonym. <code>pave the way for</code> = make possible, often used for historical/scientific advances.',w:[{t:'take into account',d:'consider',x:'Take into account all factors.'},{t:'pave the way for',d:'make possible',x:'This paved the way for new treatments.'}],mc:[{q:'You should ___ her feelings.',o:['pave the way for','take into account','bear in mind','draw conclusions'],a:1},{q:"Einstein's work ___ modern physics.",o:['took into account','bore in mind','paved the way for','drew conclusions'],a:2}],fi:[{s:'This ___ ___ ___ for cooperation.',a:'paves the way'}]},
+]},
+{id:'u5',n:'Advanced Grammar',em:'📐',c:'#e65100',ls:[
+{id:'gr1',t:'Mixed Conditionals',em:'🔀',gr:'<b>Mixed conditionals</b> combine different time frames. Type: <b>Past → Present:</b> "If I <b>had studied</b> law (past), I <b>would be</b> a lawyer now (present)." Type: <b>Present → Past:</b> "If I <b>were</b> braver (present), I <b>would have spoken</b> up (past)."',w:[{t:'If + past perfect → would + base',d:'Past action → present result',x:'If I had studied law, I would be a lawyer now.'},{t:'If + past simple → would have + PP',d:'Present state → past result',x:'If she were braver, she would have spoken up.'}],mc:[{q:'If I ___ harder, I ___ a better job now.',o:['studied/would have','had studied/would have','had studied/would have','studied/will have'],a:2},{q:'If she ___ taller, she ___ the team.',o:['were/would have joined','was/will join','had been/would join','were/would join'],a:0}],fi:[{s:'If he ___ ___ the offer, he would be rich now.',a:'had accepted'}]},
+{id:'gr2',t:'I wish / If only',em:'⭐',gr:'<b>Wish structures:</b> wish + <b>past simple</b> = desire about NOW: "I wish I <b>knew</b>." Wish + <b>past perfect</b> = regret about PAST: "I wish I <b>had known</b>." Wish + <b>would</b> = annoyance/request: "I wish you <b>would stop</b>."',w:[{t:'I wish + past simple',d:'desire about the present',x:'I wish I spoke better English.'},{t:'I wish + past perfect',d:'regret about the past',x:'I wish I had listened.'}],mc:[{q:'I wish I ___ more time. (now)',o:['have','had','had had','would have'],a:1},{q:'I wish I ___ that email. (regret)',o:["didn't send","hadn't sent","don't send","won't send"],a:1}],fi:[{s:'If only I ___ ___ more careful yesterday.',a:'had been'}]},
+{id:'gr3',t:'Subjunctive mood',em:'📜',gr:'<b>English subjunctive</b> uses the BASE FORM after certain verbs/expressions: suggest, recommend, insist, demand, essential, vital, important + that + <b>base form</b>. "I suggest he <b>go</b>" (NOT "goes"). "It is essential she <b>be</b> present."',w:[{t:'It is essential that + base form',d:'Use base form after necessity expressions',x:'It is essential that she be present.'}],mc:[{q:'The doctor recommended she ___ rest.',o:['gets','get','got','getting'],a:1},{q:'It is vital that every student ___ the exam.',o:['takes','take','took','taking'],a:1}],fi:[{s:'They insisted the meeting ___ postponed.',a:'be'}]},
+{id:'gr4',t:'Inversion for emphasis',em:'🔄',gr:'<b>Inversion</b> = put auxiliary BEFORE subject for emphasis. Triggered by negative/restrictive adverbials at the start: "Never <b>have I</b>..." "Rarely <b>does she</b>..." "Not only <b>did he</b>..." "No sooner <b>had I</b>... than..."',w:[{t:'Never have I... / Rarely does she...',d:'Invert subject-auxiliary for emphasis',x:'Never have I seen such beauty.'}],mc:[{q:'Never ___ I experienced such hospitality.',o:['have','did','was','had'],a:0},{q:'Not only ___ she smart, but also kind.',o:['was','is','does','did'],a:1}],fi:[{s:'Rarely ___ we see such talent.',a:'do'}]},
+{id:'gr5',t:'Cleft sentences',em:'✂️',gr:'<b>Cleft sentences</b> split a simple sentence to emphasize one part. <b>It-cleft:</b> "It was <b>John</b> who told me." (emphasizes John). <b>What-cleft:</b> "What I <b>need</b> is sleep." (emphasizes need). Use for contrast and emphasis.',w:[{t:'It was... that/who...',d:'Emphasize one element',x:'It was John who told me.'},{t:'What... is/was...',d:'Front what-clause for emphasis',x:'What I need is sleep.'}],mc:[{q:'It ___ the rain that ruined our picnic.',o:['is','was','has been','were'],a:1},{q:'___ bothers me is his attitude.',o:['It','That','What','Which'],a:2}],fi:[{s:'___ surprised me was her calm reaction.',a:'What'}]},
+{id:'gr6',t:'Participle clauses',em:'📝',gr:'<b>Participle clauses</b> replace full subordinate clauses for conciseness. <b>Present participle (-ing):</b> "Having finished dinner, we left." <b>Past participle (-ed):</b> "Exhausted by work, she slept." The subject must be the SAME in both clauses.',w:[{t:'Having finished... / Being tired...',d:'Combine clauses using participles',x:'Having finished dinner, we went for a walk.'}],mc:[{q:'___ the report, she submitted it.',o:['Having finished','Have finished','Had finished','Being finished'],a:0},{q:'___ by results, she celebrated.',o:['Pleasing','Pleased','Having pleased','To please'],a:1}],fi:[{s:'___ ___ in France, she speaks fluent French.',a:'Having lived'}]},
+{id:'gr7',t:'Advanced relative clauses',em:'🔗',gr:'<b>Non-defining relative clauses</b> add extra info and use commas: "My boss, <b>who</b> is very strict, approved it." <b>Preposition + which</b> is formal: "the building <b>in which</b> the event took place" vs informal: "the building <b>that</b> the event took place <b>in</b>."',w:[{t:'..., which... / ..., in which...',d:'Non-defining and formal relative clauses',x:'He resigned, which surprised everyone.'}],mc:[{q:'She moved abroad, ___ made her parents sad.',o:['that','what','which','who'],a:2},{q:'The building ___ the event took place was old.',o:['in which','at that','which in','that which'],a:0}],fi:[{s:'He quit, ___ was a huge mistake.',a:'which'}]},
+{id:'gr8',t:'Future perfect & continuous',em:'⏳',gr:'<b>Future perfect:</b> "will have done" = completed BEFORE a future point. <b>Future perfect continuous:</b> "will have been doing" = ongoing action UP TO a future point. Key phrase: "By the time..." / "By [date]..."',w:[{t:'will have done / will have been doing',d:'Completed / ongoing actions before a future point',x:"By 2030, I'll have been working here 10 years."}],mc:[{q:'By June, she ___ for three years.',o:['will have studied','will study','will be studying','will have been studying'],a:3},{q:'By then, I ___.',o:['will leave','will be leaving','will have left','leave'],a:2}],fi:[{s:'By December, they ___ ___ ___ married 20 years.',a:'will have been'}]},
+{id:'gr9',t:'Advanced reported speech',em:'🗣️',gr:'<b>Reporting verbs + patterns:</b> Different reporting verbs take different structures. <code>deny + -ing</code>: "He denied stealing." <code>accuse + of + -ing</code>: "She accused him of lying." <code>apologize + for + -ing</code>: "He apologized for being late."',w:[{t:'deny having... / accuse of...',d:'Report verbs with gerund patterns',x:'He denied having stolen the money.'}],mc:[{q:'He denied ___ the window.',o:['break','breaking','to break','broken'],a:1},{q:'She accused me ___ being unfair.',o:['for','to','of','with'],a:2}],fi:[{s:'He apologized ___ being late.',a:'for'}]},
+{id:'gr10',t:'Emphasis & fronting',em:'❗',gr:'<b>Fronting</b> = moving an element to the front of a sentence for emphasis. With negative adverbials, INVERSION is mandatory: "Under no circumstances <b>should</b> you..." "On no account <b>must</b> this..." With "so/such": "So impressive <b>was</b> his speech..."',w:[{t:'Under no circumstances / On no account',d:'Negative fronting forces inversion',x:'Under no circumstances should you open that door.'}],mc:[{q:'Under no circumstances ___ you tell anyone.',o:['should','would','could','might'],a:0},{q:'So beautiful ___ the view...',o:['is','was','were','had been'],a:1}],fi:[{s:'On no account ___ this door be left open.',a:'should'}]},
+]},
+{id:'u6',n:'Register & Tone',em:'🎩',c:'#4a148c',ls:[
+{id:'rg1',t:'Formal linking words',em:'📜',gr:'<b>Register</b> = level of formality. Linking words vary by register. <b>Informal:</b> but, so, also. <b>Formal:</b> however, therefore, furthermore. Use formal linking words in essays, reports, and business emails.',w:[{t:'however / nevertheless vs but',d:'formal alternatives to "but"',x:'Nevertheless, we proceeded.'},{t:'therefore / consequently vs so',d:'formal alternatives to "so"',x:'Consequently, the project was delayed.'}],mc:[{q:'Which is MORE formal?',o:['so','therefore','then','plus'],a:1},{q:'Which is MORE formal?',o:['but','and','however','though'],a:2}],fi:[{s:'Results were inconclusive; ___, more research is needed.',a:'therefore'}]},
+{id:'rg2',t:'Formal vocabulary I',em:'🎓',gr:'<b>Latinate vs Germanic vocabulary:</b> English has parallel vocabulary from Latin and Anglo-Saxon. Latin-origin words are typically more formal: <code>assist</code> (Latin) vs <code>help</code> (Germanic). <code>purchase</code> vs <code>buy</code>. <code>obtain</code> vs <code>get</code>.',w:[{t:'assist/purchase/require/obtain',d:'formal versions of help/buy/need/get',x:'May I assist you?'}],mc:[{q:'Formal "get"?',o:['grab','obtain','take','fetch'],a:1},{q:'Formal "ask for"?',o:['beg','want','request','demand'],a:2}],fi:[{s:'All participants are ___ to register.',a:'required'}]},
+{id:'rg3',t:'Formal vocabulary II',em:'📎',gr:'<b>More formal pairs:</b> demonstrate/show, facilitate/make easier, commence/start, terminate/end, reside/live, endeavor/try, utilize/use. In general, use the simpler word unless the context demands formality.',w:[{t:'demonstrate/commence/terminate',d:'formal show/start/end',x:'The meeting will commence at 9.'}],mc:[{q:'Formal "start"?',o:['kick off','commence','begin','launch'],a:1},{q:'Formal "end"?',o:['finish','wrap up','terminate','cut off'],a:2}],fi:[{s:"Employment may be ___ with 30 days' notice.",a:'terminated'}]},
+{id:'rg4',t:'Formal email language',em:'📧',gr:'<b>Email formality spectrum:</b> "Hey" → "Hi" → "Dear" (greeting). "Thanks!" → "Thank you" → "I would be grateful" (gratitude). "Cheers" → "Best regards" → "Yours sincerely" (closing). Match the formality to your relationship with the recipient.',w:[{t:'I am writing to inquire about...',d:'formal email opening',x:'I am writing to inquire about the vacancy.'},{t:'I would appreciate it if you could...',d:'polite request',x:'I would appreciate it if you could send the report.'}],mc:[{q:'Best for formal email?',o:['Hey, send me...','I would be grateful if you could send...','Send me it ASAP','Need that report'],a:1},{q:'Formal email closing?',o:['Cheers','Later','Yours sincerely','See ya'],a:2}],fi:[{s:'I ___ ___ ___ if you could forward the documents.',a:'would appreciate it'}]},
+{id:'rg5',t:'Hedging language',em:'🌿',gr:'<b>Hedging</b> = softening claims to show academic caution. Instead of "This is wrong," write "This <b>appears to be</b> inaccurate." Key hedging words: <code>arguably, presumably, somewhat, to a certain extent, tend to, may, might</code>.',w:[{t:'It would seem / arguably',d:'soften claims',x:'It would seem the data is inaccurate.'}],mc:[{q:'Which uses hedging?',o:['This is wrong!','It appears there may be an error.','You made a mistake.','Totally false.'],a:1},{q:'"___" softens a claim.',o:['Obviously','Arguably','Clearly','Definitely'],a:1}],fi:[{s:'___ ___ ___ ___, the policy has been effective.',a:'To a certain extent'}]},
+{id:'rg6',t:'Academic phrases',em:'🏛️',gr:'<b>Academic discourse community:</b> Academic English has its own conventions. Use <code>It is widely acknowledged</code> (not "everyone knows"), <code>this raises the question</code> (not "this makes you wonder"), <code>research suggests</code> (not "studies say").',w:[{t:'It is widely acknowledged that...',d:'introduce commonly accepted ideas',x:'It is widely acknowledged that exercise improves health.'}],mc:[{q:'Most academic?',o:['Everyone knows...','It is widely acknowledged...','Everybody says...','People think...'],a:1},{q:'"This ___ the question of funding."',o:['raises','asks','tells','makes'],a:0}],fi:[{s:'It is ___ ___ that climate change is a threat.',a:'widely acknowledged'}]},
+{id:'rg7',t:'Phrasal → Formal verbs',em:'🔄',gr:'<b>Upgrading register:</b> Replace phrasal verbs with single Latin-origin verbs for formality: find out → <code>discover/ascertain</code>. put off → <code>postpone</code>. look into → <code>investigate</code>. set up → <code>establish</code>. carry out → <code>conduct</code>.',w:[{t:'find out→discover / put off→postpone',d:'replace phrasal verbs for formality',x:'We need to ascertain the cause.'}],mc:[{q:'Formal "put up with"?',o:['tolerate','handle','deal with','stand'],a:0},{q:'Formal "set up"?',o:['build','establish','create','make'],a:1}],fi:[{s:'They are trying to ___ the cause.',a:'ascertain'}]},
+{id:'rg8',t:'Formal discourse connectors',em:'🔗',gr:'<b>Advanced connectors:</b> <code>albeit</code> = although (very formal, used mid-sentence). <code>notwithstanding</code> = despite (legal/formal). <code>inasmuch as</code> = because/since (very formal). Use sparingly — overuse sounds pretentious.',w:[{t:'furthermore / moreover / albeit',d:'add or concede in formal writing',x:'He agreed, albeit reluctantly.'}],mc:[{q:'___, results suggest a positive trend.',o:['Furthermore','Also','Plus','And'],a:0},{q:'She accepted, ___ with reservations.',o:['but','albeit','although','even though'],a:1}],fi:[{s:'___, the study has limitations.',a:'Nevertheless'}]},
+{id:'rg9',t:'Passive for formality',em:'📋',gr:'<b>Strategic passive:</b> Use passive voice to: (1) sound impersonal/formal: "It has been decided." (2) avoid blame: "Mistakes were made." (3) emphasize the action over the agent: "The experiment was conducted." Active voice is usually clearer but passive has its place.',w:[{t:'It has been decided / Steps are being taken',d:'passive for impersonal formality',x:'Concerns have been raised about safety.'}],mc:[{q:'More formal?',o:['We decided to cancel.','It was decided the event would be cancelled.','We\'re cancelling.','Event\'s off.'],a:1},{q:'___ that the policy needs revision.',o:['It has been suggested','Someone said','They think','People say'],a:0}],fi:[{s:'___ ___ ___ ___ to address the issue.',a:'Steps are being taken'}]},
+{id:'rg10',t:'Diplomatic language',em:'🕊️',gr:'<b>Softening bad news:</b> English culture values indirectness when delivering negative messages. <code>I\'m afraid</code> = I regret to say. <code>Unfortunately</code> = sad but true. <code>With all due respect</code> = I disagree politely. These phrases cushion the blow.',w:[{t:"I'm afraid / With all due respect",d:'soften bad news / disagree politely',x:"I'm afraid we can't accept your proposal."}],mc:[{q:'More diplomatic?',o:["You're wrong.",'I see your point, however...','Terrible idea.','No way.'],a:1},{q:'___ the delivery will be delayed.',o:["I'm afraid",'I think','Maybe','Possibly'],a:0}],fi:[{s:'___ ___ ___ ___, there is a better approach.',a:'With all due respect'}]},
+]},
+{id:'u7',n:'Word Formation',em:'🔤',c:'#2e7d32',ls:[
+{id:'wf1',t:'Negative prefixes',em:'🔧',gr:'<b>Prefix selection rules:</b> <code>un-</code> = most common (unhappy, unusual). <code>in-</code> = before most consonants (incorrect, informal). <code>im-</code> = before m/p (impossible, immature). <code>ir-</code> = before r (irregular). <code>il-</code> = before l (illegal). <code>dis-</code> = reversal (disagree). <code>mis-</code> = wrongly (misunderstand).',w:[{t:'un-/in-/dis-/mis-',d:'negative prefixes',x:'unhappy, incorrect, disagree, misunderstand'}],mc:[{q:'Opposite of "agree"?',o:['unagree','inagree','disagree','misagree'],a:2},{q:'Understand wrongly?',o:['disunderstand','misunderstand','ununderstand','inunderstand'],a:1}],fi:[{s:'His behavior was completely ___ (appropriate).',a:'inappropriate'}]},
+{id:'wf2',t:'Degree prefixes',em:'🔄',gr:'<b>Degree/repetition prefixes:</b> <code>over-</code> = too much (overestimate). <code>under-</code> = too little (underestimate). <code>re-</code> = again (reconsider). <code>pre-</code> = before (predetermined). <code>post-</code> = after (postwar). <code>super-</code> = above (supernatural).',w:[{t:'over-/under-/re-/pre-',d:'too much/too little/again/before',x:'overestimate, undervalue, reconsider'}],mc:[{q:'Estimate too highly?',o:['underestimate','preestimate','overestimate','reestimate'],a:2},{q:'Decided in advance?',o:['redetermined','underdetermined','overdetermined','predetermined'],a:3}],fi:[{s:"Don't ___ the difficulty.",a:'underestimate'}]},
+{id:'wf3',t:'Noun suffixes',em:'📝',gr:'<b>Noun-forming suffixes:</b> <code>-tion/-sion</code> (education, decision). <code>-ment</code> (achievement, agreement). <code>-ness</code> (happiness, awareness). <code>-ity</code> (ability, complexity). <code>-ance/-ence</code> (performance, independence). Pattern: verb + suffix → noun.',w:[{t:'-tion/-ment/-ness',d:'verb/adj → noun',x:'education, achievement, happiness'}],mc:[{q:'manage → ?',o:['manageness','managtion','management','managable'],a:2},{q:'aware → ?',o:['awareness','awaretion','awarment','awarable'],a:0}],fi:[{s:'Her ___ (dedicate) was remarkable.',a:'dedication'}]},
+{id:'wf4',t:'Adjective suffixes',em:'✨',gr:'<b>Adjective-forming suffixes:</b> <code>-able/-ible</code> = can be done (achievable, comprehensible). <code>-ful</code> = full of (powerful, careful). <code>-less</code> = without (careless, useless). <code>-ous</code> = having quality (dangerous, mysterious). <code>-ive</code> = tending to (creative, active).',w:[{t:'-able/-ful/-less',d:'adjective suffixes',x:'remarkable, powerful, careless'}],mc:[{q:'Without care?',o:['careful','careable','careless','caring'],a:2},{q:'Can be achieved?',o:['achieveful','achieveless','achieving','achievable'],a:3}],fi:[{s:'The instructions were ___ (comprehend).',a:'comprehensible'}]},
+{id:'wf5',t:'Noun → Adjective',em:'🔀',gr:'<b>Common noun→adjective patterns:</b> -ous (danger→dangerous), -al (nature→natural), -ive (create→creative), -ic (economy→economic), -ful (beauty→beautiful). Note: <code>economic</code> = related to economy. <code>economical</code> = cost-effective.',w:[{t:'danger→dangerous / economy→economic',d:'noun to adjective patterns',x:'This is a dangerous situation.'}],mc:[{q:'ambition → ?',o:['ambitional','ambitious','ambitionary','ambitioned'],a:1},{q:'controversy → ?',o:['controversed','controversial','controversive','controversible'],a:1}],fi:[{s:'The ___ (economy) situation is concerning.',a:'economic'}]},
+{id:'wf6',t:'Adjective → Noun/Adverb',em:'📐',gr:'<b>Irregular adj→noun forms:</b> strong→<code>strength</code> (NOT strongness). wide→<code>width</code>. deep→<code>depth</code>. long→<code>length</code>. high→<code>height</code>. These irregular forms must be memorized. Regular pattern: adj + <code>-ness</code> (kindness, sadness).',w:[{t:'strong→strength / probable→probably',d:'adj to noun (-th/-ty) or adverb (-ly)',x:'His confidence was evident.'}],mc:[{q:'strong → ? (noun)',o:['strongness','strength','strongity','strongment'],a:1},{q:'probable → ? (adverb)',o:['probablily','probaly','probably','probabily'],a:2}],fi:[{s:'The ___ (wide) of the river surprised us.',a:'width'}]},
+{id:'wf7',t:'Verb → Noun',em:'🏗️',gr:'<b>Verb→noun patterns:</b> -tion (decide→decision), -ment (achieve→achievement), -al (arrive→arrival), -ance/-ence (perform→performance), -er/-or (teach→teacher). Some verbs change spelling: <code>admit→admission</code>, <code>permit→permission</code>.',w:[{t:'decide→decision / apply→application',d:'verb to noun transformations',x:'Submit your application by Friday.'}],mc:[{q:'recommend → ?',o:['recommendation','recommendment','recommendness','recommendion'],a:0},{q:'permit → ?',o:['permital','permition','permission','permittance'],a:2}],fi:[{s:'The ___ (admit) process takes two weeks.',a:'admission'}]},
+{id:'wf8',t:'Compound adjectives',em:'🔗',gr:'<b>Compound adjective rules:</b> Always hyphenate BEFORE a noun: "a <b>well-known</b> author" but "The author is <b>well known</b>." Common patterns: adj+noun+ed (open-minded), adv+past participle (well-known), adj+present participle (good-looking).',w:[{t:'well-known / open-minded / time-consuming',d:'two-word adjectives joined by hyphen',x:'She is a well-known author.'}],mc:[{q:'Thinks broadly?',o:['open-minded','open-thinking','wide-minded','broad-thinking'],a:0},{q:'Lasts a long time?',o:['long-time','long-lasting','long-going','long-running'],a:1}],fi:[{s:'This is a ___-consuming process.',a:'time'}]},
+{id:'wf9',t:'Confusable words',em:'⚠️',gr:'<b>Commonly confused pairs:</b> <code>affect</code> (verb) vs <code>effect</code> (noun). <code>principal</code> (main/head) vs <code>principle</code> (rule). <code>compliment</code> (praise) vs <code>complement</code> (complete). <code>stationary</code> (not moving) vs <code>stationery</code> (paper).',w:[{t:'affect vs effect / principal vs principle',d:'commonly mixed up words',x:'The weather affects my mood. The effect was dramatic.'}],mc:[{q:'The policy will ___ everyone.',o:['effect','affect','affection','effective'],a:1},{q:'The school ___ gave a speech.',o:['principle','principal','principled','principality'],a:1}],fi:[{s:'What ___ will this have on plans?',a:'effect'}]},
+{id:'wf10',t:'Word families',em:'🌳',gr:'<b>Master word families:</b> Learning all forms of a word multiplies your vocabulary. <code>succeed</code> (v) → <code>success</code> (n) → <code>successful</code> (adj) → <code>successfully</code> (adv) → <code>unsuccessful</code> (adj). Practice transforming between forms.',w:[{t:'succeed/success/successful/successfully',d:'all forms of one word family',x:'She successfully completed the course.'}],mc:[{q:'His ___ (succeed) was deserved.',o:['successful','successfully','success','succeeding'],a:2},{q:'She ___ (success) defended her thesis.',o:['success','successful','successfully','succeeded'],a:2}],fi:[{s:'The ___ (apply) must submit documents.',a:'applicant'}]},
+]},
+{id:'u8',n:'Discourse Markers',em:'⛓️',c:'#00838f',ls:[
+{id:'dm1',t:'Adding: moreover, furthermore',em:'➕',gr:'<b>Additive markers</b> introduce additional supporting points. <b>Strength order:</b> also < in addition < moreover < furthermore < what is more. Stronger markers suggest the new point is even MORE important than the previous one.',w:[{t:'moreover / furthermore / in addition',d:'add supporting points',x:'Moreover, the cost has increased.'}],mc:[{q:'___, the study found a link.',o:['Moreover','But','Although','Despite'],a:0},{q:"She speaks French. ___, she's fluent in Spanish.",o:['However','In addition','Despite','Although'],a:1}],fi:[{s:'The hotel is central. ___, it offers free breakfast.',a:'Furthermore'}]},
+{id:'dm2',t:'Contrasting: whereas, on the other hand',em:'⚖️',gr:'<b>Contrast markers:</b> <code>whereas/while</code> = direct comparison within ONE sentence. <code>On the other hand / By contrast</code> = compare across sentences. <code>However</code> = general contrast. <code>Nevertheless/Nonetheless</code> = despite what was just said.',w:[{t:'whereas / on the other hand',d:'show differences',x:'He loves spicy food, whereas she prefers mild.'}],mc:[{q:"She's outgoing, ___ her brother is shy.",o:['moreover','whereas','furthermore','in addition'],a:1},{q:'Results were promising. ___, challenges remain.',o:['Moreover','Furthermore','On the other hand','In addition'],a:2}],fi:[{s:'Private schools are expensive, ___ public ones are free.',a:'whereas'}]},
+{id:'dm3',t:'Cause & Effect: hence, thereby',em:'➡️',gr:'<b>Causal markers by formality:</b> Informal: so. Semi-formal: as a result, because of this. Formal: hence, therefore, consequently, thus. Very formal: thereby (+ -ing), accordingly. <code>Owing to</code> = because of (formal).',w:[{t:'hence / thereby / owing to',d:'show logical consequences',x:'He was injured, hence unable to play.'}],mc:[{q:'Road was icy, ___ accidents occurred.',o:['hence','whereas','although','despite'],a:0},{q:'___ bad weather, the flight was cancelled.',o:['Hence','Thereby','Owing to','Therefore'],a:2}],fi:[{s:'She studied hard, ___ passing with distinction.',a:'thereby'}]},
+{id:'dm4',t:'Concession: despite, although',em:'🤷',gr:'<b>Concession structure:</b> <code>Despite/In spite of</code> + NOUN/-ing: "Despite the rain..." <code>Although/Even though</code> + CLAUSE: "Although it rained..." Common error: "Despite it rained" ✗. Correct: "Despite the rain" or "Although it rained."',w:[{t:'despite / in spite of / although',d:'acknowledge while contrasting',x:'Despite the rain, we enjoyed the trip.'}],mc:[{q:'___ being tired, she continued.',o:['Despite','Although','However','Therefore'],a:0},{q:'___ she was tired, she continued.',o:['Despite','In spite of','Although','Notwithstanding'],a:2}],fi:[{s:'___ ___ ___ his lack of experience, he got the job.',a:'In spite of'}]},
+{id:'dm5',t:'Summarizing: in short, all in all',em:'📌',gr:'<b>Summary markers</b> signal your conclusion: <code>In short / To sum up / In brief</code> = concise summary. <code>All in all / On the whole</code> = balanced judgment. <code>In conclusion</code> = final paragraph of an essay (don\'t overuse).',w:[{t:'in short / all in all / on the whole',d:'conclude or summarize',x:'All in all, it was a success.'}],mc:[{q:'___, the project was worth it.',o:['Moreover','In short','However','Despite'],a:1},{q:'___, I enjoyed the course.',o:['All in all','On the contrary','In addition','What is more'],a:0}],fi:[{s:'___ ___ ___, the advantages outweigh the disadvantages.',a:'On the whole'}]},
+{id:'dm6',t:'Exemplifying: namely, such as',em:'📎',gr:'<b>Example markers:</b> <code>such as</code> = informal examples (non-exhaustive). <code>namely</code> = specific/exhaustive list. <code>for instance/example</code> = introduce one example. <code>i.e.</code> = that is (clarification). <code>e.g.</code> = for example.',w:[{t:'namely / such as / for instance',d:'introduce examples',x:'Several countries, namely France and Germany, agreed.'}],mc:[{q:'He has one weakness, ___ his temper.',o:['moreover','namely','however','therefore'],a:1},{q:'Fruits, ___ apples and oranges, are rich in vitamin C.',o:['namely','that is','such as','i.e.'],a:2}],fi:[{s:'Two were shortlisted, ___ Smith and Jones.',a:'namely'}]},
+{id:'dm7',t:'Conditions: provided that, as long as',em:'📋',gr:'<b>Conditional connectors by formality:</b> Informal: if. Semi-formal: as long as, so long as. Formal: provided (that), on condition that. Very formal: subject to (+ noun). These all introduce necessary conditions.',w:[{t:'provided that / as long as',d:'state conditions',x:'You can go, provided you finish work.'}],mc:[{q:'Borrow my car ___ you drive carefully.',o:['provided that','in spite of','owing to','as a result'],a:0},{q:'___ you follow rules, you\'ll be fine.',o:['Owing to','Despite','As long as','In short'],a:2}],fi:[{s:"___ ___ you submit on time, your grade won't be affected.",a:'Provided that'}]},
+{id:'dm8',t:'Emphasizing: indeed, in fact',em:'❗',gr:'<b>Emphasis markers:</b> <code>Indeed</code> = confirms and strengthens. <code>In fact / As a matter of fact</code> = adds surprising truth. <code>Actually</code> = corrects a misconception. Do not confuse "actually" (= in reality) with "currently" (= at present).',w:[{t:'indeed / in fact / actually',d:'strengthen or correct a point',x:'Indeed, this is the best option.'}],mc:[{q:"She's talented. ___, she's the best.",o:['Despite','In fact','Moreover','Therefore'],a:1},{q:'The situation is, ___, worse than expected.',o:['in fact','moreover','whereas','despite'],a:0}],fi:[{s:'He seemed calm. ___, he was extremely nervous.',a:'Actually'}]},
+{id:'dm9',t:'Generalizing: by and large',em:'🌐',gr:'<b>Generalizing markers</b> make broad claims while acknowledging exceptions: <code>On the whole / By and large</code> = generally true. <code>Broadly speaking</code> = in general terms. <code>As a rule</code> = usually. These soften absolute claims.',w:[{t:'by and large / broadly speaking',d:'make general statements',x:'By and large, people support the law.'}],mc:[{q:'___, the experiment was a success.',o:['By and large','On the contrary','In spite of','As a result'],a:0},{q:'___ speaking, the economy is improving.',o:['Broadly','Deeply','Highly','Utterly'],a:0}],fi:[{s:'___ ___ ___, reviews have been positive.',a:'By and large'}]},
+{id:'dm10',t:'Reformulating: in other words',em:'🔄',gr:'<b>Reformulation markers</b> restate ideas more clearly: <code>In other words</code> = same idea, different words. <code>Put simply / To put it simply</code> = simplify. <code>That is to say</code> = clarify (formal). Use these when your first explanation might be unclear.',w:[{t:'in other words / put simply',d:'restate in clearer terms',x:"Put simply, we can't afford it."}],mc:[{q:"He's fiscally conservative. ___, he doesn't spend.",o:['In other words','On the contrary','As a result','Despite this'],a:0},{q:"___, the plan won't work.",o:['Put simply','In addition','Moreover','Furthermore'],a:0}],fi:[{s:'___ ___ ___ ___ ___, we need more time.',a:'To put it another way'}]},
+]},
+{id:'u9',n:'Nuanced Vocabulary',em:'🎯',c:'#ad1457',ls:[
+{id:'nv1',t:'Saying: state / claim / allege',em:'🗣️',gr:'<b>"Say" synonyms carry attitude:</b> <code>state</code> = neutral, official. <code>claim</code> = unverified. <code>assert</code> = confident. <code>allege</code> = legal accusation (unproven). <code>acknowledge</code> = admit. <code>deny</code> = say it\'s not true. Choosing the right verb shows your stance.',w:[{t:'state / claim / assert / allege',d:'shades of "say"',x:'He alleged the company cheated him.'}],mc:[{q:'The witness ___ she saw the suspect.',o:['alleged','stated','asserted','claimed'],a:1},{q:'The defendant ___ he was innocent. (unproven)',o:['stated','claimed','asserted','acknowledged'],a:1}],fi:[{s:'The report ___ that profits declined.',a:'stated'}]},
+{id:'nv2',t:'Thinking: ponder / speculate',em:'🧠',gr:'<b>"Think" synonyms by depth:</b> <code>consider</code> = think about practically. <code>contemplate</code> = think deeply. <code>ponder</code> = think slowly/carefully. <code>speculate</code> = guess without evidence. <code>deliberate</code> = discuss/think formally. <code>mull over</code> = think informally.',w:[{t:'consider / contemplate / speculate',d:'different depths of thinking',x:'She contemplated leaving her job.'}],mc:[{q:'He sat quietly, ___ his next move.',o:['considering','speculating','wondering','pondering'],a:3},{q:'Experts ___ about causes.',o:['pondered','contemplated','speculated','considered'],a:2}],fi:[{s:'We need to ___ all options carefully.',a:'consider'}]},
+{id:'nv3',t:'Importance: crucial / paramount',em:'⭐',gr:'<b>"Important" intensity scale:</b> important < significant < essential < crucial/critical < vital < paramount/indispensable. At C1 level, use the stronger words. Note: <code>pivotal</code> = important as a turning point.',w:[{t:'crucial / vital / paramount / pivotal',d:'stronger ways to say important',x:'Education is paramount.'}],mc:[{q:'Safety is of ___ importance.',o:['big','paramount','large','high'],a:1},{q:'A ___ moment in history.',o:['big','important','pivotal','large'],a:2}],fi:[{s:'It is ___ that we act immediately.',a:'crucial'}]},
+{id:'nv4',t:'Problems: setback / predicament',em:'⚠️',gr:'<b>Problem vocabulary by type:</b> <code>obstacle</code> = something blocking progress. <code>setback</code> = temporary reversal. <code>drawback</code> = disadvantage. <code>predicament</code> = difficult situation. <code>dilemma</code> = choice between two bad options. <code>hurdle</code> = challenge to overcome.',w:[{t:'obstacle / setback / drawback / predicament',d:'specific types of problems',x:'The main drawback is cost.'}],mc:[{q:'Lack of funding is a major ___.',o:['drawback','predicament','obstacle','setback'],a:2},{q:'The project suffered a ___.',o:['predicament','obstacle','drawback','setback'],a:3}],fi:[{s:'One ___ of the plan is complexity.',a:'drawback'}]},
+{id:'nv5',t:'Change: transform / modify',em:'🔄',gr:'<b>"Change" by scale:</b> <code>modify</code> = small change. <code>alter</code> = noticeable change. <code>revise</code> = change after review. <code>transform</code> = complete change. <code>convert</code> = change form/purpose. <code>revolutionize</code> = change fundamentally.',w:[{t:'transform / alter / modify / revise',d:'different scales of change',x:'Technology has transformed communication.'}],mc:[{q:'___ the document before submitting.',o:['Transform','Alter','Revise','Convert'],a:2},{q:'The city has been completely ___.',o:['revised','modified','altered','transformed'],a:3}],fi:[{s:'The software can be ___ to suit your needs.',a:'modified'}]},
+{id:'nv6',t:'Up/Down: soar / plummet',em:'📊',gr:'<b>Movement verbs for data:</b> UP: rise < increase < climb < surge < soar < skyrocket. DOWN: fall < decline < drop < plummet < plunge. GRADUAL DECREASE: dwindle, diminish, taper off. Use these in reports and data descriptions.',w:[{t:'soar / surge / plummet / dwindle',d:'dramatic up/down verbs',x:'Prices soared after the crisis.'}],mc:[{q:'Sales ___ by 300%.',o:['dwindled','plummeted','soared','declined'],a:2},{q:'Interest has ___ over time.',o:['soared','surged','plummeted','dwindled'],a:3}],fi:[{s:'The stock price ___ after the scandal.',a:'plummeted'}]},
+{id:'nv7',t:'Agreement: endorse / refute',em:'🤝',gr:'<b>Position verbs:</b> FOR: support, endorse, advocate (for), champion, back. AGAINST: oppose, reject, refute, challenge, dispute. NEUTRAL: examine, consider, evaluate, assess. Choose verbs that reveal your stance.',w:[{t:'endorse / advocate / oppose / refute',d:'verbs for supporting or rejecting',x:'She advocates for equal rights.'}],mc:[{q:'The senator ___ the bill publicly.',o:['refuted','opposed','endorsed','advocated'],a:2},{q:'He ___ the accusations with evidence.',o:['endorsed','opposed','advocated','refuted'],a:3}],fi:[{s:'Many experts ___ for stricter rules.',a:'advocate'}]},
+{id:'nv8',t:'Degree: slightly / substantially',em:'🎚️',gr:'<b>Degree adverbs for precision:</b> Small: slightly, marginally, minimally. Medium: somewhat, moderately, fairly. Large: considerably, significantly, substantially. Extreme: dramatically, drastically, enormously. Using precise degree words shows C1 mastery.',w:[{t:'slightly / considerably / substantially',d:'precise words for degree of change',x:'Profits increased substantially.'}],mc:[{q:'Results differed ___ from expectations.',o:['slightly','very','so','too'],a:0},{q:'The economy has improved ___.',o:['slight','consider','considerably','considerate'],a:2}],fi:[{s:'The price increased ___ over the past year.',a:'substantially'}]},
+{id:'nv9',t:'Tendency: prone to / inclined to',em:'📈',gr:'<b>Tendency expressions:</b> <code>tend to</code> = general tendency (neutral). <code>be inclined to</code> = personal preference. <code>be prone to</code> = susceptible (often negative). <code>be liable to</code> = likely (legal/formal). <code>have a tendency to</code> = formal/neutral.',w:[{t:'tend to / be inclined to / be prone to',d:'express habitual behavior',x:'He tends to overreact.'}],mc:[{q:'Children ___ be curious.',o:['are prone to','tend to','are liable to','are inclined to'],a:1},{q:'The area is ___ flooding.',o:['tending to','liable to','inclined to','prone to'],a:3}],fi:[{s:'She is ___ to agree with the majority.',a:'inclined'}]},
+{id:'nv10',t:'Precision: meticulous / rigorous',em:'💎',gr:'<b>Precision adjectives:</b> <code>meticulous</code> = extremely careful about details. <code>thorough</code> = complete, nothing missed. <code>comprehensive</code> = covering everything. <code>rigorous</code> = strict, demanding, careful. <code>exhaustive</code> = covering every possibility.',w:[{t:'meticulous / thorough / comprehensive / rigorous',d:'strong adjectives for detailed work',x:'She conducted a thorough investigation.'}],mc:[{q:'A ___ overview of the topic.',o:['big','comprehensive','large','wide'],a:1},{q:'He is ___ about details.',o:['thorough','meticulous','comprehensive','rigorous'],a:1}],fi:[{s:'The study followed a ___ methodology.',a:'rigorous'}]},
+]},
+{id:'u10',n:'Academic English',em:'🏛️',c:'#37474f',ls:[
+{id:'ac1',t:'Essay structure',em:'📝',gr:'<b>Academic essay structure:</b> <b>Introduction:</b> hook → background → thesis. <b>Body paragraphs:</b> topic sentence → evidence → analysis → link. <b>Conclusion:</b> restate thesis → summarize → final thought. Never introduce new evidence in conclusion.',w:[{t:'This essay will examine... / In conclusion...',d:'essay framework phrases',x:'This essay will examine the impact of social media.'}],mc:[{q:'___, social media has both benefits and risks.',o:['In conclusion','Moreover','However','Furthermore'],a:0},{q:'This essay ___ the causes.',o:['will examine','looks at','checks','tells about'],a:0}],fi:[{s:'___ ___, both approaches have merit.',a:'In conclusion'}]},
+{id:'ac2',t:'Citing sources',em:'📚',gr:'<b>Citation reporting verbs:</b> Neutral: state, note, observe, report. Agree: support, confirm, validate. Disagree: challenge, question, dispute. Strong claim: argue, assert, maintain. Tentative: suggest, imply, indicate. Choose the verb that matches the source\'s certainty.',w:[{t:'According to... / As noted by...',d:'introduce evidence from sources',x:'According to Smith (2020), the trend is increasing.'}],mc:[{q:'___ recent research, exercise reduces anxiety.',o:['According to','Because of','In spite of','Owing to'],a:0},{q:'___ Johnson, the theory is flawed.',o:['As noted by','As told by','As said by','As spoken by'],a:0}],fi:[{s:'___ ___ the WHO, millions are affected.',a:'According to'}]},
+{id:'ac3',t:'Comparing & contrasting',em:'⚖️',gr:'<b>Academic comparison language:</b> Similar: similarly, likewise, in the same way, correspondingly. Different: by contrast, conversely, on the contrary, in comparison. Avoid informal "same as" or "different to" in essays.',w:[{t:'similarly / by contrast / in comparison',d:'academic comparison phrases',x:'By contrast, rural areas show a different pattern.'}],mc:[{q:'Urban populations grew. ___, rural areas declined.',o:['Similarly','By contrast','In addition','Moreover'],a:1},{q:'France centralizes. ___, Germany federalizes.',o:['Similarly','Moreover','By contrast','Furthermore'],a:2}],fi:[{s:'___, Japan faced similar challenges.',a:'Similarly'}]},
+{id:'ac4',t:'Certainty & doubt',em:'🔮',gr:'<b>Epistemic modality:</b> Certain: undoubtedly, unquestionably, clearly. Probable: presumably, most likely, in all probability. Possible: conceivably, potentially, arguably. Uncertain: allegedly, supposedly, purportedly. Match your certainty level to the evidence.',w:[{t:'undoubtedly / presumably / conceivably',d:'express confidence levels',x:'Undoubtedly, education is crucial.'}],mc:[{q:'This is ___ the most important discovery.',o:['presumably','conceivably','undoubtedly','allegedly'],a:2},{q:'He will ___ arrive by 10. (assumption)',o:['undoubtedly','presumably','conceivably','inevitably'],a:1}],fi:[{s:'___, further research is needed.',a:'Presumably'}]},
+{id:'ac5',t:'Describing data',em:'📊',gr:'<b>Data description verbs:</b> <code>indicate/suggest</code> = tentative. <code>demonstrate/reveal</code> = strong. <code>illustrate</code> = show visually. <code>highlight</code> = draw attention. Avoid "show" and "say" — use more precise academic verbs.',w:[{t:'The data reveals / The figures indicate',d:'academic verbs for statistics',x:'The data reveals a correlation.'}],mc:[{q:'Statistics ___ an upward trend.',o:['show','indicate','tell','say'],a:1},{q:'The graph ___ the relationship.',o:['tells','says','illustrates','talks'],a:2}],fi:[{s:'The figures ___ a steady decline.',a:'indicate'}]},
+{id:'ac6',t:'Presenting arguments',em:'💡',gr:'<b>Argument hedging:</b> Strong: "It is clear that..." Hedged: "It could be argued that..." / "One might contend..." / "There is reason to believe..." Hedging shows academic maturity — you acknowledge your claim could be challenged.',w:[{t:'It could be argued that...',d:'introduce arguments with hedging',x:'It could be argued that technology creates jobs.'}],mc:[{q:'Which introduces an argument?',o:['I think that','Everyone knows','It could be argued that','Obviously'],a:2},{q:'___ that globalization has negatives.',o:['One might contend','It is obvious','Everyone says','People think'],a:0}],fi:[{s:'___ ___ ___ ___ that benefits outweigh risks.',a:'It could be argued'}]},
+{id:'ac7',t:'Paragraph transitions',em:'🔀',gr:'<b>Signposting</b> guides the reader through your text: <code>Turning to...</code> = change topic. <code>Having considered X...</code> = move from X to new topic. <code>With regard to...</code> = address specific aspect. <code>As for...</code> = informal version.',w:[{t:'Turning to... / Having considered X...',d:'move between topics smoothly',x:'Turning to the economic implications...'}],mc:[{q:'___ the environmental impact...',o:['Turning to','Moving at','Going for','Looking by'],a:0},{q:'___ X, let us examine Y.',o:['Having considered','Having thought','Having looked','Having checked'],a:0}],fi:[{s:'___ ___ the financial aspects, the project is viable.',a:'Turning to'}]},
+{id:'ac8',t:'Evaluation & critique',em:'🔬',gr:'<b>Critical analysis language:</b> Strengths: compelling, convincing, well-supported, insightful. Weaknesses: flawed, limited, questionable, oversimplified. Balanced: "While compelling, the argument overlooks..." Always acknowledge strengths before criticizing.',w:[{t:'While compelling, the argument overlooks...',d:'balanced critique language',x:'Results should be interpreted with caution.'}],mc:[{q:'The study has several ___.',o:['problems','limitations','issues','troubles'],a:1},{q:'Interpret results with ___.',o:['care','caution','attention','watching'],a:1}],fi:[{s:'A major ___ is the small sample size.',a:'limitation'}]},
+{id:'ac9',t:'Presentation language',em:'🎤',gr:'<b>Presentation signposting:</b> Opening: "Today I\'d like to talk about..." Transition: "Moving on to..." Visuals: "As you can see..." / "I\'d like to draw your attention to..." Summary: "To wrap up..." Q&A: "I\'d be happy to take any questions."',w:[{t:"I'd like to draw your attention to...",d:'direct audience focus',x:"I'd like to draw your attention to the chart."}],mc:[{q:'___ to the data in slide 3.',o:["I'd like to draw your attention",'I want you to look','Let me show you','Can you see'],a:0},{q:'___, sales have doubled.',o:['As you can see','If you look','Watch this','See here'],a:0}],fi:[{s:'___ ___ ___ ___ a brief overview.',a:'Let me give you'}]},
+{id:'ac10',t:'Negotiation language',em:'💼',gr:'<b>Business negotiation phrases:</b> Propose: "I\'d like to suggest/propose..." Compromise: "Would you be open to...?" / "How about we meet halfway?" Agree: "That works for us." Disagree: "I see your point, but..." Close: "So we\'re agreed that..."',w:[{t:"I'd like to propose...",d:'formal business suggestions',x:"I'd like to propose a revised offer."}],mc:[{q:'Most professional?',o:['I want a discount.',"I'd like to propose a revised offer.",'Give me less.','Make it cheaper.'],a:1},{q:'___ extending the deadline?',o:['Would you be open to','Can we','Do you want','Should we try'],a:0}],fi:[{s:'___ ___ ___ ___ a mutually beneficial agreement.',a:"I'd like to propose"}]},
+]},
+];
+
+
+// ═══ UNSEEN READING PASSAGES ═══
+const UNSEENS=[
+{id:'un1',title:'The Hidden Cost of Fast Fashion',level:'C1',words:350,text:`The global fashion industry generates over $2.5 trillion in revenue annually, yet its environmental footprint continues to raise concerns among environmentalists and policymakers alike. Fast fashion brands, which produce new collections at an unprecedented pace, have fundamentally transformed consumer behavior. What was once a seasonal activity has become a near-constant cycle of purchasing and discarding garments.\n\nThe environmental implications are staggering. Textile production accounts for approximately 10% of global carbon emissions — more than international flights and maritime shipping combined. Furthermore, the industry is the second-largest consumer of water worldwide. A single cotton t-shirt requires roughly 2,700 liters of water to produce, equivalent to what an average person drinks over two and a half years.\n\nRecent studies have shed light on another dimension of the problem: microplastic pollution. Synthetic fabrics such as polyester and nylon release tiny plastic fibers during washing, which ultimately find their way into rivers and oceans. It is estimated that a single load of laundry can release up to 700,000 microplastic particles.\n\nNevertheless, the industry is not without its advocates for change. Several major brands have launched sustainability initiatives, and consumer awareness is growing. The question remains, however, whether these efforts are sufficient to counteract the fundamental business model that drives overproduction and overconsumption.`,
+qs:[{q:'What percentage of global carbon emissions does textile production account for?',o:['5%','10%','15%','20%'],a:1},{q:'How much water is needed to produce one cotton t-shirt?',o:['1,000 liters','2,000 liters','2,700 liters','5,000 liters'],a:2},{q:'What is the main concern about synthetic fabrics?',o:['They are expensive','They release microplastics','They are uncomfortable','They fade quickly'],a:1},{q:'The author\'s tone toward industry sustainability efforts is best described as:',o:['Enthusiastic','Dismissive','Cautiously skeptical','Indifferent'],a:2}]},
+{id:'un2',title:'Remote Work: A Paradigm Shift',level:'C1',words:300,text:`The widespread adoption of remote work during the pandemic has arguably constituted one of the most significant transformations in modern labor history. What began as a temporary necessity has evolved into a permanent feature of the professional landscape, with far-reaching implications for urban planning, mental health, and organizational culture.\n\nProponents of remote work point to substantial benefits: elimination of commuting time, greater flexibility, and improved work-life balance. Research conducted by Stanford University found that remote workers were 13% more productive than their office-based counterparts, while also reporting higher job satisfaction.\n\nHowever, critics contend that the picture is more nuanced than it appears. The erosion of spontaneous workplace interactions — often referred to as "watercooler conversations" — may undermine innovation and creativity. Moreover, remote work has been associated with increased feelings of isolation, blurred boundaries between professional and personal life, and what psychologists term "Zoom fatigue."\n\nPerhaps most significantly, the shift to remote work has exposed and, in some cases, exacerbated existing inequalities. Workers in knowledge-based industries have benefited disproportionately, while those in service, manufacturing, and healthcare sectors have had no such option. This raises fundamental questions about the future structure of work and the distribution of its benefits.`,
+qs:[{q:'According to the Stanford study, remote workers were:',o:['Less productive','Equally productive','13% more productive','30% more productive'],a:2},{q:'What does "Zoom fatigue" refer to?',o:['Tired of video software','Exhaustion from video calls','Fear of technology','Slow internet frustration'],a:1},{q:'The author suggests remote work has:',o:['Eliminated inequality','Increased equality','Exposed existing inequalities','Had no effect on inequality'],a:2},{q:'The word "nuanced" in context means:',o:['Simple','Complex with subtle differences','Negative','Positive'],a:1}]},
+{id:'un3',title:'The Ethics of Artificial Intelligence',level:'C1',words:320,text:`As artificial intelligence systems become increasingly sophisticated, the ethical implications of their deployment have moved from theoretical speculation to urgent practical concern. From hiring algorithms that inadvertently perpetuate racial bias to autonomous vehicles facing split-second life-or-death decisions, the stakes could hardly be higher.\n\nOne of the most pressing issues is algorithmic bias. Machine learning systems are trained on historical data, which inevitably reflects existing societal prejudices. Consequently, AI systems can amplify discrimination rather than eliminate it. A landmark study found that a widely-used healthcare algorithm systematically prioritized white patients over equally ill Black patients, affecting millions.\n\nThe question of accountability presents another formidable challenge. When an AI system makes a harmful decision, who bears responsibility? The developer, the deployer, the user, or the algorithm itself? Current legal frameworks are ill-equipped to address such questions, leading to what legal scholars describe as an "accountability gap."\n\nMoreover, the rapid pace of AI development has outstripped the capacity of regulatory bodies to keep up. While the European Union has taken a pioneering approach with its AI Act, most jurisdictions lack comprehensive legislation. This regulatory vacuum poses significant risks, particularly as AI systems are increasingly deployed in high-stakes domains such as criminal justice, healthcare, and financial services.`,
+qs:[{q:'What is "algorithmic bias"?',o:['AI preference for certain algorithms','AI amplifying existing prejudices from training data','AI being too slow','AI making random decisions'],a:1},{q:'The "accountability gap" refers to:',o:['AI systems being too expensive','Unclear responsibility when AI causes harm','Gaps in AI code','Missing data in AI training'],a:1},{q:'Which body has taken a leading role in AI regulation?',o:['United Nations','United States Congress','European Union','World Health Organization'],a:2},{q:'The author\'s main argument is that:',o:['AI should be banned','AI ethics are only theoretical','AI presents urgent practical ethical challenges','AI bias cannot be fixed'],a:2}]},
+{id:'un4',title:'The Psychology of Decision-Making',level:'C1',words:280,text:`Behavioral economists have long challenged the assumption that human beings are rational actors. Research pioneered by Daniel Kahneman and Amos Tversky has demonstrated that our decision-making processes are systematically influenced by cognitive biases — mental shortcuts that can lead to predictable errors in judgment.\n\nOne of the most well-documented biases is "loss aversion": the tendency to feel losses roughly twice as strongly as equivalent gains. This explains why investors hold onto losing stocks far too long and sell winning ones too early. The fear of realizing a loss overrides rational analysis.\n\nThe "anchoring effect" is equally powerful. When making estimates, people tend to be disproportionately influenced by the first piece of information they receive, even when it is arbitrary. In one famous experiment, participants were asked to estimate the percentage of African nations in the United Nations. Those who first spun a wheel that landed on 65 gave significantly higher estimates than those whose wheel landed on 10.\n\nUnderstanding these biases has practical implications. In public policy, "nudge theory" leverages cognitive biases to encourage better decisions without restricting choice — for instance, making organ donation the default option rather than requiring people to opt in.`,
+qs:[{q:'Loss aversion means people:',o:['Love losing','Feel losses more strongly than gains','Are indifferent to losses','Only care about gains'],a:1},{q:'The anchoring effect involves:',o:['Ships and anchors','Being influenced by first information received','Being stuck in one place','Refusing to change opinions'],a:1},{q:'"Nudge theory" aims to:',o:['Force people to make decisions','Restrict choices','Encourage better decisions without restricting choice','Punish bad decisions'],a:2},{q:'Kahneman and Tversky are known for research on:',o:['Stock markets','Cognitive biases in decision-making','Organ donation','African nations'],a:1}]},
+{id:'un5',title:'Urban Green Spaces and Well-being',level:'C1',words:300,text:`A growing body of evidence suggests that access to green spaces in urban environments has a profound impact on both physical and mental health. As cities worldwide grapple with increasing population density, the preservation and creation of parks, gardens, and natural areas has become a matter of public health significance.\n\nResearch published in The Lancet found that individuals living within 300 meters of a green space had significantly lower rates of cardiovascular disease, type 2 diabetes, and depression compared to those without such access. The mechanisms behind these benefits are multifaceted: green spaces encourage physical activity, reduce air pollution, lower ambient temperatures during heat waves, and provide opportunities for social interaction.\n\nPerhaps most compelling is the effect on mental health. Studies have demonstrated that even brief exposure to natural environments — as little as twenty minutes — can measurably reduce cortisol levels, the primary stress hormone. This phenomenon, sometimes termed "forest bathing" or "nature therapy," has gained considerable traction in clinical settings.\n\nHowever, access to green spaces is far from equitable. Socioeconomically disadvantaged neighborhoods consistently have fewer and lower-quality green spaces, creating what researchers call "green inequality." Addressing this disparity requires not merely building parks but ensuring they are maintained, safe, and culturally relevant to diverse communities.`,
+qs:[{q:'Living near green spaces was linked to lower rates of:',o:['Unemployment','Cardiovascular disease and depression','Education','Crime'],a:1},{q:'"Forest bathing" refers to:',o:['Washing in forest streams','Brief exposure to nature reducing stress','Swimming in forest lakes','Living in forests permanently'],a:1},{q:'"Green inequality" means:',o:['Some parks have greener grass','Disadvantaged areas have fewer quality green spaces','Green spaces cost too much','Parks are only for wealthy people'],a:1},{q:'How much nature exposure can reduce cortisol?',o:['Five minutes','Ten minutes','Twenty minutes','One hour'],a:2}]},
+{id:'un6',title:'The Future of Language Learning',level:'C1',words:290,text:`The landscape of language learning has been fundamentally transformed by technology, yet the question of whether digital tools can truly replace traditional classroom instruction remains hotly debated. Advocates of technology-mediated learning point to unprecedented access: millions of learners worldwide can now study virtually any language for free through apps, websites, and AI-powered tutors.\n\nThe evidence for app-based learning is mixed. A study by the City University of New York found that 34 hours of Duolingo study was equivalent to one university semester of language instruction. However, critics are quick to point out that such studies often measure vocabulary acquisition and grammar recognition rather than communicative competence — the ability to engage in meaningful conversation.\n\nArtificial intelligence has introduced new possibilities that were previously inconceivable. AI chatbots can now engage learners in simulated conversations, provide instant feedback on pronunciation, and adapt content to individual proficiency levels. Some researchers argue that AI tutors may eventually surpass human teachers in certain narrow domains, particularly in providing consistent, patient, and endlessly available practice opportunities.\n\nNevertheless, language is inherently social. The cultural nuances, emotional contexts, and spontaneous interactions that characterize authentic communication cannot yet be fully replicated by any technology. As linguist Noam Chomsky once observed, language is not merely a tool for communication but a window into the human mind itself.`,
+qs:[{q:'34 hours of Duolingo was equivalent to:',o:['One year of study','One semester of university','Two semesters','Six months of immersion'],a:1},{q:'Critics of app-based learning argue it neglects:',o:['Vocabulary','Grammar','Communicative competence','Spelling'],a:2},{q:'AI language tutors excel at providing:',o:['Cultural immersion','Emotional connection','Consistent and patient practice','Social interaction'],a:2},{q:'The author\'s overall position on technology in language learning is:',o:['Entirely positive','Entirely negative','Balanced — acknowledging both benefits and limitations','Indifferent'],a:2}]},
+];
+
+// ═══ WRITING PROMPTS ═══
+const WRITE_PROMPTS=[
+{id:'wp1',title:'The Future of Remote Work',prompt:'Write a short essay (100-150 words) discussing whether remote work will become the norm. Consider both advantages and disadvantages.',required:['furthermore','on the other hand','it could be argued','in conclusion'],minWords:80},
+{id:'wp2',title:'Technology in Education',prompt:'Write a paragraph (80-120 words) arguing for or against increased technology use in schools.',required:['whereas','nevertheless','take into account','arguably'],minWords:70},
+{id:'wp3',title:'Environmental Responsibility',prompt:'Write a short opinion piece (100-150 words) about individual vs corporate environmental responsibility.',required:['despite','consequently','bear in mind','paramount'],minWords:80},
+{id:'wp4',title:'The Importance of Soft Skills',prompt:'Write a paragraph (80-120 words) about why soft skills matter in the modern workplace.',required:['moreover','highly','tend to','pave the way'],minWords:70},
+{id:'wp5',title:'Social Media Impact',prompt:'Write a balanced discussion (100-150 words) of social media\'s impact on society.',required:['while','on the whole','shed light on','pose a threat'],minWords:80},
+{id:'wp6',title:'Advice to Your Younger Self',prompt:'Write a reflective piece (80-120 words) about what advice you would give your younger self.',required:['if only','in hindsight','come up with','turn out'],minWords:70},
+{id:'wp7',title:'The Value of Travel',prompt:'Write a persuasive paragraph (80-120 words) about why travel broadens the mind.',required:['not only...but also','break the ice','pick up','by and large'],minWords:70},
+{id:'wp8',title:'A Book or Film Review',prompt:'Write a brief review (100-150 words) of a book or film, evaluating its strengths and weaknesses.',required:['compelling','drawback','stand out','all in all'],minWords:80},
+{id:'wp9',title:'Work-Life Balance',prompt:'Write a short essay (100-150 words) about achieving work-life balance in modern society.',required:['put off','cut down on','vital','as a result'],minWords:80},
+{id:'wp10',title:'The Role of AI in Society',prompt:'Write a discussion (100-150 words) about the role artificial intelligence should play in our lives.',required:['take into account','raise the question','however','broadly speaking'],minWords:80},
+];
+// ═══ FLATTEN + PATH ═══
+const ALL=[];U.forEach(u=>u.ls.forEach(l=>{l.uid=u.id;ALL.push(l)}));
+const PATH=[];U.forEach(u=>{u.ls.forEach(l=>PATH.push({tp:'l',l,i:ALL.indexOf(l)}));PATH.push({tp:'r',uid:u.id,un:u.n,ue:u.em,uc:u.c})});
+
+// ═══ GEMINI API ═══
+const GEMINI_MODELS=['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash','gemini-2.0-flash-lite'];
+function getModels(){const s=LS?.gemModel;return[s,...GEMINI_MODELS].filter((m,i,a)=>m&&a.indexOf(m)===i)}
+async function callGemini(prompt,maxTokens){
+  if(!LS.gemKey)throw new Error('No API key. Add in Settings.');
+  let lastErr;
+  for(const model of getModels()){
+    try{
+      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${LS.gemKey}`,{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:maxTokens||1024,temperature:0.7}})
+      });
+      if(!r.ok){const t=await r.text();const is404=r.status===404||t.includes('not found');if(is404)continue;throw new Error(`API ${r.status}: ${t.slice(0,200)}`)}
+      const d=await r.json();const txt=d?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if(txt){LS.gemModel=model;return txt}
+      throw new Error('Empty response');
+    }catch(e){lastErr=e;if(e.message?.includes('API'))continue;throw e}
+  }
+  throw lastErr||new Error('All models failed');
+}
+async function testGeminiKey(key){
+  for(const model of GEMINI_MODELS){
+    try{
+      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({contents:[{parts:[{text:'Say OK'}]}],generationConfig:{maxOutputTokens:10}})
+      });
+      if(r.ok){const d=await r.json();if(d?.candidates?.[0])return model}
+    }catch(e){}
+  }
+  throw new Error('No working model found. Check your API key.');
+}
+
+// ═══ SFX ═══
+const SFX={ctx:null,init(){if(!this.ctx)try{this.ctx=new(window.AudioContext||window.webkitAudioContext)}catch(e){}},play(t){if(!this.ctx)return;try{const o=this.ctx.createOscillator(),g=this.ctx.createGain();o.connect(g);g.connect(this.ctx.destination);g.gain.value=.12;if(t==='correct'){o.frequency.value=880;o.type='sine'}else if(t==='wrong'){o.frequency.value=220;o.type='sawtooth';g.gain.value=.08}else{o.frequency.value=523;o.type='sine'}g.gain.setValueAtTime(g.gain.value,this.ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,this.ctx.currentTime+.3);o.start();o.stop(this.ctx.currentTime+.3)}catch(e){}}};
+
+// ═══ SPEECH ═══
+function tryCreateSR(){const C=window.SpeechRecognition||window.webkitSpeechRecognition;if(!C)return null;try{const r=new C();r.lang='en-US';r.interimResults=false;r.maxAlternatives=5;return r}catch(e){return null}}
+
+// ═══ ACHIEVEMENTS ═══
+const ACHS=[
+{id:'a1',em:'🌱',t:'First Step',d:'1 lesson',ck:()=>ccnt()>=1},
+{id:'a5',em:'✋',t:'High Five',d:'5 lessons',ck:()=>ccnt()>=5},
+{id:'a10',em:'🔟',t:'Ten Down',d:'10 lessons',ck:()=>ccnt()>=10},
+{id:'a25',em:'🌟',t:'Quarter',d:'25 lessons',ck:()=>ccnt()>=25},
+{id:'a50',em:'🏅',t:'Halfway',d:'50 lessons',ck:()=>ccnt()>=50},
+{id:'a100',em:'🏆',t:'Complete!',d:'100 lessons',ck:()=>ccnt()>=100},
+{id:'as3',em:'🔥',t:'3 Day Streak',d:'3 days',ck:()=>(LS.streak||0)>=3},
+{id:'as7',em:'💪',t:'Weekly',d:'7 days',ck:()=>(LS.streak||0)>=7},
+{id:'ast',em:'⭐',t:'Perfect',d:'3 stars',ck:()=>Object.values(LS.lc||{}).some(s=>s===3)},
+{id:'axp',em:'🚀',t:'500 XP',d:'500 XP',ck:()=>(LS.xp||0)>=500},
+{id:'achat',em:'💬',t:'Chatty',d:'10 messages',ck:()=>(LS.chatMsgs||0)>=10},
+{id:'awrite',em:'✍️',t:'Writer',d:'Writing done',ck:()=>(LS.writes||0)>=1},
+{id:'afc',em:'🃏',t:'Cards',d:'50 cards',ck:()=>(LS.fcDone||0)>=50},
+];
+
+// ═══ STATE ═══
+const AVATARS=['😊','🦁','🐯','🦊','🐸','🐼','🤖','👑','🌟','🚀','🦄','🎮'];
+let profiles=[],activeId=null,LS={};
+const K='ec1v8';
+const sProf=()=>localStorage.setItem(K+'_p',JSON.stringify(profiles));
+const sAct=()=>localStorage.setItem(K+'_a',activeId);
+const sLS=()=>{try{localStorage.setItem(K+'_d_'+activeId,JSON.stringify(LS))}catch(e){}};
+function loadAll(){try{profiles=JSON.parse(localStorage.getItem(K+'_p')||'[]')}catch(e){profiles=[]}activeId=localStorage.getItem(K+'_a')}
+function loadLS(){
+  try{LS=JSON.parse(localStorage.getItem(K+'_d_'+activeId)||'{}')}catch(e){LS={}}
+  const d={lc:{},rc:{},xp:0,streak:0,lastDay:null,achs:[],dailyDate:null,dailyDone:false,
+    revs:0,reads:0,writes:0,fcDone:0,chatMsgs:0,mastery:{},gemKey:'',gemModel:'',sm:[],
+    custom:[],chatHist:[],weakWords:{},maxHearts:3,
+    exSet:{intro:1,listen:1,mcq:1,fill:1,dictation:1,sentence:1,speak:1,match:1}};
+  Object.keys(d).forEach(k=>{if(LS[k]===undefined)LS[k]=d[k]});
+}
+const gd=id=>LS.lc[id]||0;
+const grv=uid=>LS.rc[uid]||0;
+const ccnt=()=>ALL.filter(l=>gd(l.id)>0).length;
+const tStars=()=>Object.values(LS.lc||{}).reduce((a,b)=>a+b,0);
+function isUn(i){if(i===0)return true;const pi=PATH.findIndex(p=>p.tp==='l'&&p.i===i);if(pi<=0)return true;const prev=PATH[pi-1];return prev.tp==='l'?gd(prev.l.id)>0:grv(prev.uid)>0}
+function isRevUn(uid){return U.find(x=>x.id===uid)?.ls.every(l=>gd(l.id)>0)||false}
+function updStreak(){const t=new Date().toDateString();if(LS.lastDay!==t){const y=new Date(Date.now()-86400000).toDateString();LS.streak=LS.lastDay===y?LS.streak+1:1;LS.lastDay=t;sLS()}}
+function trackWeak(t){LS.weakWords[t]=(LS.weakWords[t]||0)+1;sLS()}
+function chkAch(){let n=[];ACHS.forEach(a=>{if(!LS.achs.includes(a.id)&&a.ck()){LS.achs.push(a.id);n.push(a)}});if(n.length){sLS();n.forEach((a,i)=>setTimeout(()=>{const d=document.createElement('div');d.className='ach-popup';d.innerHTML=`<span style="font-size:28px">${a.em}</span><span>🏅 ${a.t}!</span>`;document.body.appendChild(d);SFX.play('correct');setTimeout(()=>d.remove(),3000)},i*1200))}}
+function getLearnedTerms(){const t=[];ALL.forEach(l=>{if(gd(l.id)>0)l.w.forEach(w=>t.push(w))});return t}
+
+// ═══ VFX/UTILS ═══
+const CC=['#00c896','#00e5a0','#00b4d8','#ffd600','#ff6b6b','#a855f7','#ff9800'];
+function confetti(){for(let i=0;i<40;i++)setTimeout(()=>{const e=document.createElement('div');e.className='confetti-particle';e.style.cssText=`left:${Math.random()*100}vw;top:-10px;background:${CC[~~(Math.random()*CC.length)]};width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;border-radius:${Math.random()>.5?'50%':'2px'};animation:confettiFall ${1.5+Math.random()*2}s ease-in both`;document.body.appendChild(e);setTimeout(()=>e.remove(),3500)},i*30)}
+function xpFloat(n){document.getElementById('xpFloat')?.remove();const e=document.createElement('div');e.id='xpFloat';e.textContent='+'+n+' XP';e.style.cssText='left:50%;top:50%;transform:translateX(-50%)';document.body.appendChild(e);setTimeout(()=>e.remove(),1000)}
+function correctBurst(){const o=document.createElement('div');o.className='correct-overlay';o.innerHTML='<div class="correct-burst">✅</div>';document.body.appendChild(o);setTimeout(()=>o.remove(),600)}
+function speak(t){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=0.85;speechSynthesis.speak(u)}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2300)}
+const shuf=a=>a.slice().sort(()=>Math.random()-0.5);
+function sw(id){document.querySelectorAll('.sc').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on')}
+function setNav(id){document.querySelectorAll('.bn').forEach(b=>b.classList.remove('on'));document.getElementById(id)?.classList.add('on')}
+const mk=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e};
+function similarity(a,b){if(!a||!b)return 0;const wa=a.split(/\s+/),wb=b.split(/\s+/);let m=0;wa.forEach(w=>{if(wb.includes(w))m++});return m/Math.max(wa.length,wb.length)}
+function fmtAI(s){return(s||'').replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<b>$1</b>')}
+
+// ═══ PROFILES ═══
+function renderProfiles(){const g=document.getElementById('profGrid');g.innerHTML='';profiles.forEach(p=>{const c=mk('div','prof-card');c.innerHTML=`<div class="prof-av">${p.av}</div><div class="prof-name">${p.name}</div><div class="prof-del" onclick="event.stopPropagation();delProf('${p.id}')">delete</div>`;c.onclick=()=>{activeId=p.id;sAct();loadLS();showHome()};g.appendChild(c)});const add=mk('div','prof-card add');add.innerHTML='<div class="prof-av">➕</div><div class="prof-name">New Profile</div>';add.onclick=showNewProf;g.appendChild(add)}
+function showNewProf(){const m=mk('div','modal-bg');m.innerHTML=`<div class="modal"><div class="modal-title">New Profile</div><div class="av-grid" id="avGrid"></div><input class="modal-input" id="profInp" placeholder="Your name"/><div class="modal-btns"><button class="modal-btn ok" onclick="createProf()">Create ✓</button><button class="modal-btn cn" onclick="this.closest('.modal-bg').remove()">Cancel</button></div></div>`;document.body.appendChild(m);const ag=m.querySelector('#avGrid');let sel='😊';AVATARS.forEach(a=>{const o=mk('div','av-opt'+(a===sel?' sel':''));o.textContent=a;o.onclick=()=>{ag.querySelectorAll('.av-opt').forEach(x=>x.classList.remove('sel'));o.classList.add('sel');sel=a};ag.appendChild(o)})}
+function createProf(){const n=document.getElementById('profInp').value.trim();if(!n)return;const p={id:Date.now()+'',name:n,av:document.querySelector('.av-opt.sel')?.textContent||'😊'};profiles.push(p);sProf();activeId=p.id;sAct();loadLS();document.querySelector('.modal-bg')?.remove();showHome()}
+function delProf(id){if(!confirm('Delete?'))return;profiles=profiles.filter(p=>p.id!==id);sProf();localStorage.removeItem(K+'_d_'+id);if(activeId===id){activeId=null;localStorage.removeItem(K+'_a');sw('scProf');renderProfiles()}}
+function switchProfile(){sw('scProf');renderProfiles()}
+
+// ═══ HOME ═══
+function showHome(){sw('scHome');setNav('navHome');const p=profiles.find(p=>p.id===activeId);if(p){document.getElementById('homeAv').textContent=p.av;document.getElementById('homeNm').textContent=p.name}const lvl=Math.floor(LS.xp/200)+1;document.getElementById('xpLvl').textContent='Level '+lvl;document.getElementById('xpNum').textContent=LS.xp+' XP';document.getElementById('xpFill').style.width=(LS.xp%200/200*100)+'%';document.getElementById('stStreak').textContent=LS.streak;document.getElementById('stStars').textContent=tStars();document.getElementById('stLessons').textContent=ccnt()+'/'+ALL.length;renderDaily();buildPath()}
+function renderDaily(){const a=document.getElementById('dailyArea');a.innerHTML='';const t=new Date().toDateString();if(LS.dailyDate!==t){LS.dailyDone=false;LS.dailyDate=t;sLS()}const b=mk('div','daily-banner'+(LS.dailyDone?' done':''));b.innerHTML=`<div class="daily-banner-em">⚡</div><div class="daily-banner-body"><div class="daily-banner-title">${LS.dailyDone?'Daily Done!':'Daily Challenge'}</div><div class="daily-banner-sub">${LS.dailyDone?'Tomorrow':'Mixed review'}</div></div><div class="daily-banner-xp">+30 XP</div>`;if(!LS.dailyDone)b.onclick=startDaily;a.appendChild(b)}
+function buildPath(){const w=document.getElementById('pathWrap');w.innerHTML='';let an=null,lu='';PATH.forEach(pi=>{if(pi.tp==='l'){const l=pi.l,u=U.find(x=>x.id===l.uid);if(l.uid!==lu){lu=l.uid;w.appendChild(mk('div','grp-hdr',`<div class="grp-dot" style="background:${u.c}"></div><div class="grp-title">${u.em} ${u.n}</div><div class="grp-line"></div>`));if(!w.querySelector('#pn_'+l.uid)){const pn=mk('div','path-nodes');pn.id='pn_'+l.uid;w.appendChild(pn)}}const d=gd(l.id),un=isUn(pi.i),st=d?'n-done':un?'n-active':'n-locked';const nd=mk('div','node '+st);nd.innerHTML=`<div class="node-circle"><div class="node-big">${l.em}</div></div>${d?'<div class="node-stars">'+'⭐'.repeat(Math.min(d,3))+'</div>':''}<div class="node-name">${l.t}</div>${!un?'<div class="node-lock">🔒</div>':''}`;if(un){nd.onclick=()=>startLesson(pi.i);if(!d&&!an)an=nd}else nd.onclick=()=>toast('🔒 Complete previous first');document.getElementById('pn_'+l.uid).appendChild(nd)}else{const rd=grv(pi.uid),ru=isRevUn(pi.uid),st=rd?'n-done':ru?'n-review':'n-locked';const pn=document.getElementById('pn_'+pi.uid);if(pn){const nd=mk('div','node '+st);nd.innerHTML=`<div class="node-circle"><div class="node-big">🔄</div></div>${rd?'<div class="node-stars">⭐</div>':''}<div class="node-name">Review: ${pi.un}</div>${!ru?'<div class="node-lock">🔒</div>':''}`;if(ru){nd.onclick=()=>startReview(pi.uid);if(!rd&&!an)an=nd}else nd.onclick=()=>toast('🔒 Complete unit first');pn.appendChild(nd)}}});if(an)setTimeout(()=>an.scrollIntoView({behavior:'smooth',block:'center'}),300)}
+
+// ═══ AI-GENERATED DIVERSE QUESTIONS ═══
+// Cache to avoid re-generating
+const aiQCache={};
+async function genAIQuestion(term,def,example){
+  const cacheKey=term+'_'+Date.now()%5;// 5 variants cached
+  if(aiQCache[cacheKey])return aiQCache[cacheKey];
+  if(!LS.gemKey)return null;
+  try{
+    const resp=await callGemini(`Generate ONE multiple-choice question for C1 English about "${term}" (meaning: ${def}).
+IMPORTANT: Create a COMPLETELY NEW example sentence — do NOT use "${example}".
+Use "${term}" in a different context, situation, or meaning shade.
+
+Respond in EXACTLY this JSON format, no other text:
+{"q":"question text with ___ blank","options":["correct","wrong1","wrong2","wrong3"],"answer":0}`,200);
+    const clean=resp.replace(/```json|```/g,'').trim();
+    const parsed=JSON.parse(clean);
+    const result={tp:'mcq',q:{q:parsed.q,o:parsed.options,a:parsed.answer}};
+    aiQCache[cacheKey]=result;
+    return result;
+  }catch(e){return null}
+}
+
+// Static diverse generators (no AI needed)
+function genDefToTerm(l){const w=l.w[~~(Math.random()*l.w.length)];const others=ALL.filter(x=>x.id!==l.id).flatMap(x=>x.w).filter(x=>x.t!==w.t);const wrong=shuf(others).slice(0,3).map(x=>x.t);const opts=shuf([w.t,...wrong]);return{tp:'mcq',q:{q:'Which term means: "'+w.d+'"?',o:opts,a:opts.indexOf(w.t)},l}}
+function genTermToDef(l){const w=l.w[~~(Math.random()*l.w.length)];const others=ALL.filter(x=>x.id!==l.id).flatMap(x=>x.w);const wrong=shuf(others).slice(0,3).map(x=>x.d);const opts=shuf([w.d,...wrong]);return{tp:'mcq',q:{q:'What does "'+w.t+'" mean?',o:opts,a:opts.indexOf(w.d)},l}}
+function genTrueFalse(l){const w=l.w[~~(Math.random()*l.w.length)];const isT=Math.random()>.5;let shown=w.d;if(!isT){const o=ALL.flatMap(x=>x.w).filter(x=>x.t!==w.t);if(o.length)shown=shuf(o)[0].d;else return null}return{tp:'mcq',q:{q:'"'+w.t+'" means "'+shown+'". True or false?',o:['True','False'],a:isT?0:1},l}}
+
+// ═══ LESSON ENGINE ═══
+let curIdx=0,curStep=0,hearts=3,mistakes=0,isDaily=false,isRev=false,dSteps=[],rSteps=[],rUid='';
+
+function getSteps(i){
+  const l=ALL[i],ex=LS.exSet;let s=[];
+  if(ex.intro)s.push({tp:'intro',l});
+  if(ex.listen)s.push({tp:'listen',l});
+  if(ex.mcq)l.mc.forEach(q=>s.push({tp:'mcq',q,l}));
+  if(ex.fill&&l.fi)l.fi.forEach(f=>s.push({tp:'fill',f,l}));
+  // Dynamic generators
+  if(ex.mcq){shuf([genDefToTerm,genTermToDef,genTrueFalse]).slice(0,2).forEach(fn=>{const st=fn(l);if(st){st.l=l;s.push(st)}})}
+  if(ex.dictation&&l.w.length>0)s.push({tp:'dictation',sentence:l.w[~~(Math.random()*l.w.length)].x,l});
+  if(ex.sentence&&l.w.length>0)s.push({tp:'sentence',sentence:l.w[~~(Math.random()*l.w.length)].x,l});
+  if(ex.speak&&l.w.length>0){const w=l.w[~~(Math.random()*l.w.length)];s.push({tp:'speak',sentence:w.x,term:w.t,l})}
+  if(ex.match&&l.w.length>=2)s.push({tp:'match',l});
+  // AI-generated question (async, added if available)
+  if(ex.mcq&&LS.gemKey&&l.w.length>0){const w=l.w[~~(Math.random()*l.w.length)];const cached=aiQCache[w.t+'_'+Date.now()%5];if(cached){cached.l=l;s.push(cached)}}
+  // Spaced review
+  const done=ALL.filter(x=>x.id!==l.id&&gd(x.id)>0&&x.mc.length>0);
+  if(done.length>0&&ex.mcq){const rl=shuf(done)[0];s.push({tp:'mcq_rev',q:shuf(rl.mc)[0],l:rl})}
+  if(s.length<2)s=[{tp:'intro',l},{tp:'mcq',q:l.mc[0],l}];
+  return s;
+}
+
+// Skip lesson - add words to library
+function skipLesson(i){
+  const l=ALL[i];
+  LS.lc[l.id]=1;// Mark as done with 1 star
+  LS.xp+=5;sLS();
+  toast('⏩ Skipped — words added to library');showHome();
+}
+
+function startLesson(i){isDaily=false;isRev=false;curIdx=i;curStep=0;hearts=LS.maxHearts||3;mistakes=0;LS.sm=[];document.getElementById('lTitle').textContent=ALL[i].t;sw('scLesson');SFX.init();
+  // Pre-generate AI question in background
+  if(LS.gemKey&&ALL[i].w.length>0){const w=ALL[i].w[0];genAIQuestion(w.t,w.d,w.x).catch(()=>{})}
+  renderStep();
+}
+function startReview(uid){isRev=true;isDaily=false;rUid=uid;curStep=0;hearts=LS.maxHearts||3;mistakes=0;LS.sm=[];rSteps=[];const u=U.find(x=>x.id===uid);u.ls.forEach(l=>{l.mc.forEach(q=>rSteps.push({tp:'mcq',q,l}));if(l.fi)l.fi.forEach(f=>rSteps.push({tp:'fill',f,l}))});rSteps=shuf(rSteps).slice(0,10);document.getElementById('lTitle').textContent='🔄 Review: '+u.n;sw('scLesson');SFX.init();renderStep()}
+function startDaily(){isDaily=true;isRev=false;curStep=0;hearts=LS.maxHearts||3;mistakes=0;LS.sm=[];const pool=shuf(ALL.filter(l=>l.mc.length>0&&gd(l.id)>0));if(pool.length<3){toast('Complete more lessons!');return}dSteps=[];pool.slice(0,5).forEach(l=>l.mc.forEach(q=>dSteps.push({tp:'mcq',q,l})));dSteps=shuf(dSteps).slice(0,6);document.getElementById('lTitle').textContent='⚡ Daily Challenge';sw('scLesson');SFX.init();renderStep()}
+function exitLesson(){if(confirm('Exit?'))showHome()}
+function loseHeart(){if(hearts>0){hearts--;SFX.play('wrong')}document.getElementById('lHearts').textContent='❤️'.repeat(hearts)+'🖤'.repeat((LS.maxHearts||3)-hearts);if(hearts===0)setTimeout(()=>{sw('scGameOver');document.getElementById('reviewList').innerHTML=(LS.sm||[]).slice(0,5).map(w=>`<div class="review-item">${w}</div>`).join('');document.getElementById('goRetry').onclick=()=>{LS.sm=[];isRev?startReview(rUid):isDaily?showHome():startLesson(curIdx)}},600)}
+function advance(){if(isDaily){curStep++;if(curStep>=dSteps.length){LS.dailyDone=true;LS.xp+=30;updStreak();sLS();chkAch();showHome();toast('⚡ Daily Done! +30 XP');confetti();return}renderStep();return}if(isRev){curStep++;if(curStep>=rSteps.length){LS.rc[rUid]=(LS.rc[rUid]||0)+1;LS.revs++;LS.xp+=25;updStreak();sLS();chkAch();confetti();showHome();toast('🔄 Review Done! +25 XP');return}renderStep();return}const steps=getSteps(curIdx);curStep++;if(curStep>=steps.length){const mh=LS.maxHearts||3;const s=hearts===mh?3:hearts>=mh-1?2:1;const l=ALL[curIdx];if(s>gd(l.id))LS.lc[l.id]=s;LS.xp+=20;updStreak();sLS();chkAch();confetti();SFX.play('correct');showHome();toast('🎉 +20 XP — '+'⭐'.repeat(s))}else renderStep()}
+function renderStep(){const steps=isDaily?dSteps:isRev?rSteps:getSteps(curIdx);const step=steps[curStep],total=steps.length;const mh=LS.maxHearts||3;document.getElementById('lStep').textContent=(curStep+1)+'/'+total;document.getElementById('lProgFill').style.width=(curStep/total*100)+'%';document.getElementById('lHearts').textContent='❤️'.repeat(hearts)+'🖤'.repeat(mh-hearts);const b=document.getElementById('lesBody');b.innerHTML='';
+// Skip button for lessons (not review/daily)
+if(!isDaily&&!isRev){const skip=mk('div','skip-btn');skip.textContent='Skip ⏩';skip.onclick=()=>{if(confirm('Skip this lesson? Words will be added to your library.'))skipLesson(curIdx)};b.appendChild(skip)}
+({intro:rIntro,listen:rListen,mcq:rMcq,mcq_rev:rMcq,fill:rFill,dictation:rDictation,sentence:rSentence,speak:rSpeak,match:rMatch}[step.tp]||rMcq)(step,b)}
+
+// ═══ RENDERERS ═══
+function rIntro({l},b){b.appendChild(mk('div','mcq-prompt anim-slideUp',`${l.em} ${l.t}`));l.w.forEach((w,i)=>{const c=mk('div','card anim-slideUp');c.style.animationDelay=i*.1+'s';c.innerHTML=`<div style="font-size:18px;font-weight:900;color:#00e5a0;margin-bottom:8px">${w.t}</div><div style="font-size:14px;color:#888;margin-bottom:10px">📖 ${w.d}</div><div class="ex-card"><div class="ex-en">"${w.x}"</div></div>`;c.onclick=()=>{speak(w.x);SFX.play('click')};b.appendChild(c)});if(l.gr)b.appendChild(mk('div','grammar-box anim-slideUp',`<div class="gtitle">📐 Grammar Note</div>${l.gr}`));const btn=mk('button','act-btn go anim-slideUp','Continue →');btn.onclick=advance;b.appendChild(btn);if(l.w[0])speak(l.w[0].x)}
+function rListen({l},b){b.appendChild(mk('div','mcq-prompt anim-slideUp','🔊 Tap to listen'));l.w.forEach((w,i)=>{const d=mk('div','listen-item anim-slideUp');d.style.animationDelay=i*.08+'s';d.innerHTML=`<div class="li-em">🔊</div><div class="li-body"><div class="li-en">${w.t}</div><div class="li-def">${w.d}</div></div>`;d.onclick=()=>{speak(w.x);SFX.play('click')};b.appendChild(d)});
+// Can't listen now
+b.appendChild(mk('div','cant-listen anim-slideUp','🔇 Can\'t listen now — skip'));b.lastChild.onclick=advance;
+const btn=mk('button','act-btn go anim-slideUp','Continue →');btn.onclick=advance;b.appendChild(btn)}
+function rMcq(step,b){const{q}=step;const isR=step.tp==='mcq_rev';if(isR)b.appendChild(mk('div','mcq-prompt anim-slideUp','🔄 Review Question'));b.appendChild(mk('div','card center anim-slideUp',`<div style="font-size:16px;font-weight:700;color:#fff;line-height:1.6">${q.q}</div>${isR?`<div style="font-size:11px;color:#ff9800">from: ${step.l.t}</div>`:''}`));const g=mk('div','mcq-opts anim-slideUp');let done=false;q.o.forEach((o,i)=>{const bt=mk('button','mcq-opt'+(q.o.length<=2?' full':''));bt.textContent=o;bt.onclick=()=>{if(done)return;done=true;g.querySelectorAll('button').forEach(x=>x.disabled=true);const ok=i===q.a;bt.classList.add(ok?'ok':'no');if(!ok){g.querySelectorAll('button')[q.a].classList.add('ok');mistakes++;LS.sm.push(q.q);trackWeak(q.q);loseHeart()}else{SFX.play('correct');correctBurst();LS.xp+=5;sLS();xpFloat(5)}if(hearts>0){b.appendChild(mk('button','act-btn go anim-slideUp','Next →'));b.lastChild.onclick=advance}};g.appendChild(bt)});b.appendChild(g)}
+function rFill({f},b){const parts=f.s.split('___');b.appendChild(mk('div','fill-card anim-slideUp',`<div class="fill-sentence">${parts[0]}<span class="fill-blank">______</span>${parts[1]||''}</div>`));const row=mk('div','fill-input-row anim-slideUp');const inp=mk('input','fill-input');inp.type='text';inp.placeholder='Type answer...';const chk=mk('button','fill-check','Check ✓');let att=0;chk.onclick=()=>{const v=inp.value.trim().toLowerCase().replace(/['']/g,"'"),a=f.a.toLowerCase().replace(/['']/g,"'");if(v===a){inp.classList.add('ok-inp');SFX.play('correct');correctBurst();LS.xp+=10;sLS();xpFloat(10);b.querySelector('.fill-blank').textContent=f.a;b.appendChild(mk('button','act-btn go anim-slideUp','Next →'));b.lastChild.onclick=advance}else{att++;inp.classList.add('no-inp');SFX.play('wrong');setTimeout(()=>inp.classList.remove('no-inp'),400);if(att>=2){inp.value=f.a;inp.classList.add('ok-inp');b.querySelector('.fill-blank').textContent=f.a;mistakes++;LS.sm.push(f.a);trackWeak(f.a);loseHeart();if(hearts>0){b.appendChild(mk('button','act-btn go anim-slideUp','Next →'));b.lastChild.onclick=advance}}}};inp.onkeydown=e=>{if(e.key==='Enter')chk.click()};row.appendChild(inp);row.appendChild(chk);b.appendChild(row);setTimeout(()=>inp.focus(),300)}
+function rDictation({sentence},b){b.appendChild(mk('div','mcq-prompt anim-slideUp','🎧 Listen and type'));const play=mk('button','dict-play-btn anim-slideUp');play.textContent='🔊';play.onclick=()=>speak(sentence);b.appendChild(play);
+// Can't listen skip
+b.appendChild(mk('div','cant-listen anim-slideUp','🔇 Can\'t listen now'));b.lastChild.onclick=advance;
+const row=mk('div','fill-input-row anim-slideUp');const inp=mk('input','fill-input');inp.type='text';inp.placeholder='Type what you hear...';const chk=mk('button','fill-check','Check ✓');let att=0;const cln=s=>s.toLowerCase().replace(/[^a-z0-9\s]/g,'').replace(/\s+/g,' ').trim();chk.onclick=()=>{if(cln(inp.value)===cln(sentence)){inp.classList.add('ok-inp');SFX.play('correct');correctBurst();LS.xp+=10;sLS();xpFloat(10);b.appendChild(mk('div','card anim-slideUp',`<div style="color:#00e5a0;font-weight:700">${sentence}</div>`));b.appendChild(mk('button','act-btn go anim-slideUp','Next →'));b.lastChild.onclick=advance}else{att++;inp.classList.add('no-inp');SFX.play('wrong');setTimeout(()=>inp.classList.remove('no-inp'),400);if(att>=2){inp.value=sentence;inp.classList.add('ok-inp');b.appendChild(mk('button','act-btn go anim-slideUp','Next →'));b.lastChild.onclick=advance}}};inp.onkeydown=e=>{if(e.key==='Enter')chk.click()};row.appendChild(inp);row.appendChild(chk);b.appendChild(row);speak(sentence)}
+function rSentence({sentence},b){b.appendChild(mk('div','mcq-prompt anim-slideUp','🔨 Arrange words'));const words=sentence.replace(/[.!?,;:'"]/g,'').split(/\s+/);const shuffled=shuf(words.slice());const answer=mk('div','sent-answer anim-slideUp');b.appendChild(answer);const bank=mk('div','sent-word-bank anim-slideUp');const placed=[];shuffled.forEach(w=>{const btn=mk('div','sent-word');btn.textContent=w;btn.onclick=()=>{if(btn.classList.contains('used'))return;btn.classList.add('used');placed.push({w,btn});const tag=mk('div','sent-placed');tag.textContent=w;tag.onclick=()=>{tag.remove();placed.splice(placed.findIndex(p=>p.btn===btn),1);btn.classList.remove('used')};answer.appendChild(tag)};bank.appendChild(btn)});b.appendChild(bank);const chk=mk('button','act-btn go anim-slideUp','Check ✓');chk.onclick=()=>{if(placed.map(p=>p.w).join(' ').toLowerCase()===words.join(' ').toLowerCase()){answer.classList.add('correct');SFX.play('correct');correctBurst();LS.xp+=10;sLS();xpFloat(10);b.appendChild(mk('button','act-btn go anim-slideUp','Next →'));b.lastChild.onclick=advance}else{answer.classList.add('wrong');SFX.play('wrong');setTimeout(()=>answer.classList.remove('wrong'),500);mistakes++;loseHeart();if(hearts>0){b.appendChild(mk('div','card anim-slideUp',`<div style="color:#00e5a0">Correct: ${sentence}</div>`));b.appendChild(mk('button','act-btn go anim-slideUp','Next →'));b.lastChild.onclick=advance}}};b.appendChild(chk)}
+
+// ═══ SPEECH ═══
+function rSpeak({sentence,term},b){
+  b.appendChild(mk('div','mcq-prompt anim-slideUp','🎤 Say this out loud'));
+  const safeSent=sentence.replace(/'/g,"\\'");
+  b.appendChild(mk('div','speak-card anim-slideUp',`<div class="speak-listen-btn" onclick="speak('${safeSent}')">🔊</div><div class="speak-target">${sentence}</div><div class="speak-hint">Tap 🔊 then tap 🎤</div>`));
+  // Accent note
+  b.appendChild(mk('div','accent-note anim-slideUp','💡 <b>Pronunciation tip:</b> Focus on stress patterns. In phrasal verbs, stress usually falls on the <b>particle</b>: come aCROSS, put OFF, break DOWN.'));
+  // Can't speak skip
+  b.appendChild(mk('div','cant-listen anim-slideUp','🔇 Can\'t speak now'));b.lastChild.onclick=advance;
+  const micBtn=mk('button','mic-btn idle anim-slideUp');micBtn.textContent='🎤';
+  const resultEl=mk('div','speak-result');resultEl.textContent='Tap 🎤 to start';
+  b.appendChild(micBtn);b.appendChild(resultEl);
+  let rec=null,done=false,attempts=0;
+  micBtn.onclick=async()=>{
+    if(done)return;if(rec){try{rec.stop()}catch(e){}return}
+    rec=tryCreateSR();
+    if(!rec){resultEl.textContent='Speech not available — type instead:';resultEl.className='speak-result nomatch';micBtn.style.display='none';
+      const row=mk('div','fill-input-row');const inp=mk('input','fill-input');inp.type='text';inp.placeholder='Type the sentence...';inp.style.fontSize='13px';const chk=mk('button','fill-check','Check ✓');let att=0;const cln=s=>s.toLowerCase().replace(/[^a-z0-9\s]/g,'').replace(/\s+/g,' ').trim();chk.onclick=()=>{if(cln(inp.value)===cln(sentence)){inp.classList.add('ok-inp');SFX.play('correct');correctBurst();LS.xp+=10;sLS();xpFloat(10);done=true;b.appendChild(mk('button','act-btn go','Next →'));b.lastChild.onclick=advance}else{att++;inp.classList.add('no-inp');setTimeout(()=>inp.classList.remove('no-inp'),400);if(att>=2){inp.value=sentence;inp.classList.add('ok-inp');done=true;b.appendChild(mk('button','act-btn go','Next →'));b.lastChild.onclick=advance}}};inp.onkeydown=e=>{if(e.key==='Enter')chk.click()};row.appendChild(inp);row.appendChild(chk);b.appendChild(row);return}
+    try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});stream.getTracks().forEach(t=>t.stop())}catch(e){resultEl.textContent='❌ Mic blocked. Allow in browser settings.';resultEl.className='speak-result nomatch';rec=null;return}
+    micBtn.classList.remove('idle','ok','fail');micBtn.classList.add('recording');micBtn.textContent='⏹️';resultEl.textContent='🎙️ Listening...';resultEl.className='speak-result heard';
+    rec.onresult=e=>{const results=[];for(let i=0;i<e.results[0].length;i++)results.push(e.results[0][i].transcript.toLowerCase().trim());const target=sentence.toLowerCase().replace(/[^a-z0-9\s]/g,'').trim();const match=results.some(r=>similarity(r.replace(/[^a-z0-9\s]/g,'').trim(),target)>.55);const heard=results[0]||'';if(match){done=true;micBtn.classList.remove('recording');micBtn.classList.add('ok');micBtn.textContent='✓';resultEl.textContent='✅ "'+heard+'"';resultEl.className='speak-result match';SFX.play('correct');correctBurst();LS.xp+=10;sLS();xpFloat(10);b.appendChild(mk('button','act-btn go','Next →'));b.lastChild.onclick=advance}else{attempts++;micBtn.classList.remove('recording');micBtn.classList.add('fail');micBtn.textContent='🎤';resultEl.textContent='🔄 "'+heard+'" — Try again ('+attempts+'/3)';resultEl.className='speak-result nomatch';if(attempts>=3){done=true;b.appendChild(mk('button','act-btn go','Next →'));b.lastChild.onclick=advance}}};
+    rec.onerror=ev=>{micBtn.classList.remove('recording');micBtn.classList.add('idle');micBtn.textContent='🎤';resultEl.textContent='⚠️ '+(ev.error==='not-allowed'?'Mic blocked':'Error: '+ev.error);resultEl.className='speak-result nomatch';rec=null};
+    rec.onend=()=>{rec=null;if(!done){micBtn.classList.remove('recording');micBtn.classList.add('idle');micBtn.textContent='🎤'}};
+    try{rec.start()}catch(e){resultEl.textContent='❌ Failed. Refresh page.';micBtn.classList.add('idle');micBtn.textContent='🎤'}
+  };speak(sentence);
+}
+function rMatch({l},b){b.appendChild(mk('div','mcq-prompt anim-slideUp','🔗 Match terms'));const terms=l.w.slice(0,4);const items=[...shuf(terms.map(w=>({text:w.t,type:'t',pair:w.t}))),...shuf(terms.map(w=>({text:w.d,type:'d',pair:w.t})))];const grid=mk('div','match-grid anim-slideUp');let sel=null,matched=0;items.forEach(item=>{const el=mk('div','match-item');el.textContent=item.text;el.dataset.pair=item.pair;el.dataset.type=item.type;el.onclick=()=>{if(el.classList.contains('matched'))return;if(!sel){sel=el;el.classList.add('sel')}else if(sel===el){sel.classList.remove('sel');sel=null}else{if(sel.dataset.pair===el.dataset.pair&&sel.dataset.type!==el.dataset.type){sel.classList.remove('sel');sel.classList.add('matched');el.classList.add('matched');matched++;SFX.play('correct');sel=null;if(matched===terms.length){correctBurst();LS.xp+=10;sLS();xpFloat(10);b.appendChild(mk('button','act-btn go','Next →'));b.lastChild.onclick=advance}}else{sel.classList.remove('sel');el.classList.add('wrong');sel.classList.add('wrong');SFX.play('wrong');const s=sel;setTimeout(()=>{el.classList.remove('wrong');s.classList.remove('wrong')},500);sel=null}}};grid.appendChild(el)});b.appendChild(grid)}
+
+// ═══ LIBRARY ═══
+function getAllTerms(){const t=[];ALL.forEach(l=>{if(gd(l.id)>0)l.w.forEach(w=>t.push({...w,custom:false}))});(LS.custom||[]).forEach(c=>t.push({t:c.term,d:c.def,x:c.ex||c.term,custom:true,cid:c.id}));return t}
+function showLibrary(){sw('scLibrary');setNav('navLib');const b=document.getElementById('libBody');b.innerHTML='';const terms=getAllTerms();
+const addBtn=mk('div','daily-banner');addBtn.style.background='linear-gradient(135deg,#ff9800,#f57c00)';addBtn.style.margin='0 0 8px';addBtn.innerHTML='<div class="daily-banner-em">➕</div><div class="daily-banner-body"><div class="daily-banner-title">Add Custom Word</div><div class="daily-banner-sub">Add your own vocabulary</div></div>';addBtn.onclick=showAddCustom;b.appendChild(addBtn);
+if(terms.length>0){const fcBtn=mk('div','daily-banner');fcBtn.style.background='linear-gradient(135deg,#00b4d8,#0077b6)';fcBtn.style.margin='0 0 12px';fcBtn.innerHTML=`<div class="daily-banner-em">🃏</div><div class="daily-banner-body"><div class="daily-banner-title">Flashcards (${terms.length})</div><div class="daily-banner-sub">Mastery review</div></div><div class="daily-banner-xp">Go</div>`;fcBtn.onclick=()=>startFlashcards(terms);b.appendChild(fcBtn)}
+if(!terms.length){b.appendChild(mk('div','card center','<div style="font-size:48px">📖</div><div style="font-size:16px;font-weight:700">No vocabulary yet</div>'));return}
+const search=mk('input','search-bar');search.placeholder='🔍 Search...';search.oninput=()=>renderVocab(search.value);b.appendChild(search);
+const list=mk('div','');list.id='termList';b.appendChild(list);renderVocab('');
+function renderVocab(q){const el=document.getElementById('termList');if(!el)return;el.innerHTML='';(q?terms.filter(t=>t.t.toLowerCase().includes(q.toLowerCase())):terms).forEach(t=>{const m=LS.mastery[t.t]||0;const c=mk('div','vocab-card'+(t.custom?' vc-custom':''));c.innerHTML=`<div style="flex:1"><div class="vc-term">${t.t}</div><div class="vc-def">${t.d}</div></div><div class="vc-mastery">${m}/10</div>${t.custom?'<div class="vc-del" onclick="event.stopPropagation();delCustom(\''+t.cid+'\')">✕</div>':''}`;c.onclick=()=>speak(t.x||t.t);el.appendChild(c)})}}
+function showAddCustom(){const m=mk('div','modal-bg');m.innerHTML=`<div class="modal"><div class="modal-title">➕ Add Word</div><input class="modal-input" id="cwTerm" placeholder="Word or phrase"/><input class="modal-input" id="cwDef" placeholder="Definition"/><input class="modal-input" id="cwEx" placeholder="Example sentence"/><div class="modal-btns"><button class="modal-btn ok" onclick="addCW()">Add ✓</button><button class="modal-btn cn" onclick="this.closest('.modal-bg').remove()">Cancel</button></div></div>`;document.body.appendChild(m)}
+function addCW(){const t=document.getElementById('cwTerm').value.trim(),d=document.getElementById('cwDef').value.trim(),x=document.getElementById('cwEx').value.trim();if(!t||!d){toast('Fill word+def');return}LS.custom.push({id:Date.now()+'',term:t,def:d,ex:x||t});sLS();document.querySelector('.modal-bg')?.remove();toast('✅ '+t);showLibrary()}
+function delCustom(id){LS.custom=LS.custom.filter(c=>c.id!==id);sLS();showLibrary()}
+
+// ═══ FLASHCARDS ═══
+function startFlashcards(terms){sw('scFlash');const b=document.getElementById('flashBody');b.innerHTML='';const sorted=terms.slice().sort((a,b)=>(LS.mastery[a.t]||0)-(LS.mastery[b.t]||0));const pool=[];sorted.forEach(t=>{const m=LS.mastery[t.t]||0;for(let i=0;i<(m<=2?3:m<=5?2:1);i++)pool.push(t)});const deck=shuf(pool).slice(0,20);let idx=0;
+function rc(){b.innerHTML='';if(idx>=deck.length){LS.fcDone=(LS.fcDone||0)+deck.length;sLS();chkAch();b.innerHTML='<div style="text-align:center;padding:40px"><div style="font-size:56px">🎴</div><div style="font-size:18px;font-weight:700;color:#00c896;margin:12px 0">Done!</div><button class="act-btn go" onclick="showLibrary()">Back 📖</button></div>';return}const t=deck[idx],m=LS.mastery[t.t]||0;b.appendChild(mk('div','fc-counter',`${idx+1}/${deck.length} · ${m}/10`));const card=mk('div','fc-wrap');card.innerHTML=`<div class="fc-inner"><div class="fc-face fc-front"><div class="fc-front-term">${t.t}</div><div class="fc-front-hint">Tap to flip</div></div><div class="fc-face fc-back"><div class="fc-back-def">${t.d}</div><div class="fc-back-ex">"${t.x||t.t}"</div></div></div>`;card.onclick=()=>{card.classList.toggle('flipped');speak(t.x||t.t)};b.appendChild(card);b.appendChild(mk('div','mastery-row',`<span style="font-size:12px;color:#888">Mastery:</span><input type="range" min="0" max="10" value="${m}" class="mastery-slider" id="mSl" oninput="document.getElementById('mN').textContent=this.value"><div class="mastery-num" id="mN">${m}</div>`));const nb=mk('button','act-btn go','Next →');nb.style.marginTop='12px';nb.onclick=()=>{LS.mastery[t.t]=parseInt(document.getElementById('mSl')?.value||m);sLS();idx++;rc()};b.appendChild(nb)}rc()}
+
+// ═══ AI CHAT — CATEGORIZED TOPICS, TEACHER-LED ═══
+const CHAT_CATS=[
+{em:'😊',name:'Emotions & Feelings',desc:'Express emotions in nuanced English',topics:['Describe the happiest moment of your life','Talk about a time you felt overwhelmed','What makes you feel nostalgic?','How do you deal with frustration?']},
+{em:'💭',name:'Abstract & Philosophy',desc:'Discuss deep ideas',topics:['Is free will an illusion?','What does success mean to you?','Should AI have rights?','Is privacy dead in the digital age?']},
+{em:'☕',name:'Casual & Daily Life',desc:'Everyday conversations',topics:['What did you do last weekend?','Describe your morning routine','What are you watching/reading lately?','Plan a perfect day off']},
+{em:'🌍',name:'Current Events',desc:'Discuss world topics',topics:['Climate change: individual vs systemic solutions','The future of remote work','Should university education be free?','Social media regulation']},
+{em:'💼',name:'Professional',desc:'Workplace English',topics:['How would you handle a disagreement with a colleague?','Describe your ideal work environment','Pitch a business idea','Give feedback on a performance review']},
+{em:'🎭',name:'Role Play',desc:'Practice real scenarios',topics:['Job interview: why should we hire you?','Hotel check-in with a problem','Complaining about a product politely','Negotiating a salary raise']},
+];
+
+function showChat(){
+  sw('scChat');setNav('navChat');
+  const msgs=document.getElementById('chatMsgs');
+  if(!LS.gemKey){msgs.innerHTML='<div class="chat-msg ai">🔑 Add your Gemini API key in <b>More → Settings</b> to use AI Chat.</div>';return}
+  if(LS.chatHist.length>0){renderChatHistory();document.getElementById('chatInput').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat()}};return}
+  // Show category selection
+  msgs.innerHTML='';
+  const welcome=mk('div','chat-msg ai');
+  welcome.innerHTML="👋 Welcome! I'm your C1 English conversation partner. I'll lead the discussion, correct your mistakes, and suggest more fluent ways to express your ideas.<br><br><b>Choose a topic category:</b>";
+  msgs.appendChild(welcome);
+  const catGrid=mk('div','chat-cat-grid');
+  CHAT_CATS.forEach(cat=>{
+    const card=mk('div','chat-cat');
+    card.innerHTML=`<div class="chat-cat-em">${cat.em}</div><div class="chat-cat-name">${cat.name}</div><div class="chat-cat-desc">${cat.desc}</div>`;
+    card.onclick=()=>showChatTopics(cat);
+    catGrid.appendChild(card);
+  });
+  msgs.appendChild(catGrid);
+  document.getElementById('chatInput').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat()}};
+}
+function showChatTopics(cat){
+  const msgs=document.getElementById('chatMsgs');
+  // Remove categories
+  msgs.querySelectorAll('.chat-cat-grid').forEach(e=>e.remove());
+  const topicDiv=mk('div','chat-cat-topics');
+  topicDiv.innerHTML=`<div style="font-size:13px;color:#888;margin-bottom:4px">${cat.em} ${cat.name}:</div>`;
+  cat.topics.forEach(t=>{
+    const btn=mk('div','chat-cat-topic');btn.textContent=t;
+    btn.onclick=()=>{startChatWithTopic(cat.name,t)};
+    topicDiv.appendChild(btn);
+  });
+  msgs.appendChild(topicDiv);
+}
+async function startChatWithTopic(category,topic){
+  const msgs=document.getElementById('chatMsgs');
+  msgs.innerHTML='';
+  // AI initiates the conversation
+  const terms=getLearnedTerms();const termList=terms.slice(0,30).map(t=>t.t).join(', ');
+  const loadEl=mk('div','chat-typing');loadEl.textContent='🤖 Starting conversation...';msgs.appendChild(loadEl);
+  try{
+    const response=await callGemini(`You are a C1 English teacher starting a conversation with a student.
+Topic category: ${category}
+Topic: "${topic}"
+Student's learned vocabulary: ${termList||'beginner level'}
+
+INITIATE the conversation yourself — don't wait for the student. Ask an engaging opening question about the topic. Use 1-2 of the student's learned vocabulary naturally. Keep it to 2-3 sentences. Be warm and encouraging. End with a specific question for the student to answer.`,300);
+    loadEl.remove();
+    const html=fmtAI(response);
+    LS.chatHist=[{role:'ai',text:response,html,topic}];sLS();
+    msgs.appendChild(mk('div','chat-msg ai',html));
+  }catch(e){loadEl.remove();msgs.appendChild(mk('div','chat-msg ai','❌ '+e.message))}
+}
+function renderChatHistory(){
+  const msgs=document.getElementById('chatMsgs');msgs.innerHTML='';
+  LS.chatHist.forEach(m=>{msgs.appendChild(mk('div','chat-msg '+(m.role==='user'?'user':'ai'),m.html||m.text))});
+  msgs.scrollTop=msgs.scrollHeight;
+}
+function clearChat(){if(!confirm('Clear chat?'))return;LS.chatHist=[];sLS();showChat()}
+
+async function sendChat(){
+  const input=document.getElementById('chatInput');const text=input.value.trim();if(!text)return;
+  input.value='';const msgs=document.getElementById('chatMsgs');
+  msgs.querySelectorAll('.chat-cat-grid,.chat-cat-topics').forEach(e=>e.remove());
+  LS.chatHist.push({role:'user',text,html:text});sLS();
+  msgs.appendChild(mk('div','chat-msg user',text));
+  const loadEl=mk('div','chat-typing');loadEl.textContent='🤖 Thinking...';msgs.appendChild(loadEl);msgs.scrollTop=msgs.scrollHeight;
+  const terms=getLearnedTerms();const termList=terms.slice(0,30).map(t=>t.t).join(', ');
+  const weakList=Object.entries(LS.weakWords||{}).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k])=>k).join(', ');
+  const history=LS.chatHist.slice(-12).map(m=>m.role+': '+m.text).join('\n');
+  try{
+    const response=await callGemini(`You are a C1 English TEACHER leading a conversation. Rules:
+1. REPLY naturally to what the student said (2-3 sentences)
+2. LEAD the conversation — ask follow-up questions, introduce new angles, don't just respond passively
+3. After your reply, add EXACTLY these sections if applicable:
+
+📝 **Corrections:** Show any grammar/vocabulary/phrasing errors as: "❌ [wrong] → ✅ [correct]". If perfect, write "✅ Perfect English!"
+
+💡 **Better way to say it:** If the student expressed something in a roundabout way, give them the precise C1 word or phrase they were looking for. Example: Student says "I walked around not knowing what to do" → Suggest: "You could say: I **wandered aimlessly**"
+
+🔤 **Vocabulary boost:** Naturally use 1-2 of these learned terms in a NEW context: ${termList}
+
+Student's weak areas: ${weakList||'none yet'}
+
+Conversation:
+${history}
+
+Keep responses concise. ALWAYS end with a question to keep the conversation going.`,600);
+    loadEl.remove();
+    const html=fmtAI(response);
+    LS.chatHist.push({role:'ai',text:response,html});
+    LS.chatMsgs=(LS.chatMsgs||0)+1;sLS();chkAch();
+    msgs.appendChild(mk('div','chat-msg ai',html));
+  }catch(e){loadEl.remove();msgs.appendChild(mk('div','chat-msg ai','❌ '+e.message))}
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+// ═══ PRACTICE ═══
+function showPractice(){sw('scPractice');setNav('navPrac');const b=document.getElementById('pracBody');b.innerHTML='';b.appendChild(mk('div','mcq-prompt anim-slideUp','🎯 Practice'));const grid=mk('div','feat-grid anim-slideUp');
+[{em:'🎲',t:'Random Quiz',s:'Mixed questions',fn:startRandomQuiz},{em:'🔧',t:'Weak Areas',s:'Your mistakes',fn:startWeakQuiz},{em:'📰',t:'Reading',s:'Articles',fn:showUnseenList},{em:'✍️',t:'Writing Lab',s:'AI-reviewed essays',fn:showWrite},{em:'✏️',t:'Fill Marathon',s:'Type answers',fn:startFillMarathon},{em:'🔨',t:'Sentence Build',s:'Word order',fn:startSentPractice}].forEach(f=>{const c=mk('div','feat-card');c.innerHTML=`<div class="feat-card-em">${f.em}</div><div class="feat-card-title">${f.t}</div><div class="feat-card-sub">${f.s}</div>`;c.onclick=f.fn;grid.appendChild(c)});b.appendChild(grid)}
+function startRandomQuiz(){const done=ALL.filter(l=>gd(l.id)>0&&l.mc.length>0);if(done.length<3){toast('Complete more lessons!');return}isDaily=false;isRev=true;rUid='rnd';curStep=0;hearts=LS.maxHearts||3;mistakes=0;LS.sm=[];rSteps=[];done.forEach(l=>l.mc.forEach(q=>rSteps.push({tp:'mcq',q,l})));rSteps=shuf(rSteps).slice(0,10);document.getElementById('lTitle').textContent='🎲 Quiz';sw('scLesson');SFX.init();renderStep()}
+function startWeakQuiz(){const w=Object.keys(LS.weakWords||{});if(w.length<2){toast('No weak areas!');return}const done=ALL.filter(l=>gd(l.id)>0);isRev=true;isDaily=false;rUid='weak';curStep=0;hearts=LS.maxHearts||3;mistakes=0;LS.sm=[];rSteps=[];done.forEach(l=>l.mc.forEach(q=>rSteps.push({tp:'mcq',q,l})));rSteps=shuf(rSteps).slice(0,10);document.getElementById('lTitle').textContent='🔧 Weak Areas';sw('scLesson');SFX.init();renderStep()}
+function startFillMarathon(){const done=ALL.filter(l=>gd(l.id)>0&&l.fi?.length>0);if(done.length<3){toast('More lessons needed!');return}isRev=true;isDaily=false;rUid='fill';curStep=0;hearts=LS.maxHearts||3;mistakes=0;LS.sm=[];rSteps=[];done.forEach(l=>l.fi.forEach(f=>rSteps.push({tp:'fill',f,l})));rSteps=shuf(rSteps).slice(0,12);document.getElementById('lTitle').textContent='✏️ Fill';sw('scLesson');SFX.init();renderStep()}
+function startSentPractice(){const done=ALL.filter(l=>gd(l.id)>0&&l.w.length>0);if(done.length<3){toast('More lessons needed!');return}isRev=true;isDaily=false;rUid='sent';curStep=0;hearts=LS.maxHearts||3;mistakes=0;LS.sm=[];rSteps=[];done.forEach(l=>rSteps.push({tp:'sentence',sentence:l.w[0].x,l}));rSteps=shuf(rSteps).slice(0,8);document.getElementById('lTitle').textContent='🔨 Sentences';sw('scLesson');SFX.init();renderStep()}
+
+// ═══ UNSEEN READING ═══
+function showUnseenList(){sw('scUnseen');document.getElementById('unseenTitle').textContent='📰 Reading';const b=document.getElementById('unseenBody');b.innerHTML='';UNSEENS.forEach(u=>{const c=mk('div','reading-card anim-slideUp');c.style.cursor='pointer';c.innerHTML=`<div class="reading-title">${u.title}</div><div class="reading-meta">${u.level} · ~${u.words} words</div>`;c.onclick=()=>startUnseen(u);b.appendChild(c)})}
+function startUnseen(u){const b=document.getElementById('unseenBody');b.innerHTML='';document.getElementById('unseenTitle').textContent=u.title;b.appendChild(mk('div','reading-card',`<div class="reading-title">${u.title}</div><div class="reading-text">${u.text.replace(/\n/g,'<br>')}</div>`));let score=0,ans=0;u.qs.forEach((q,qi)=>{const qc=mk('div','card anim-slideUp');qc.innerHTML=`<div style="font-weight:700;color:#fff;margin-bottom:12px">${qi+1}. ${q.q}</div>`;const g=mk('div','mcq-opts');let done=false;q.o.forEach((o,oi)=>{const bt=mk('button','mcq-opt full');bt.textContent=o;bt.onclick=()=>{if(done)return;done=true;ans++;g.querySelectorAll('button').forEach(x=>x.disabled=true);const ok=oi===q.a;bt.classList.add(ok?'ok':'no');if(ok)score++;else g.querySelectorAll('button')[q.a].classList.add('ok');if(ans===u.qs.length){LS.reads=(LS.reads||0)+1;LS.xp+=15;sLS();chkAch();setTimeout(()=>{b.appendChild(mk('div','card center anim-slideUp',`<div style="font-size:48px">📊</div><div style="font-size:18px;font-weight:700;color:#00c896">Score: ${score}/${u.qs.length}</div>`));b.appendChild(mk('button','act-btn go','Back →'));b.lastChild.onclick=showUnseenList},500)}};g.appendChild(bt)});qc.appendChild(g);b.appendChild(qc)})}
+
+// ═══ WRITING LAB — IMPROVED ═══
+function showWrite(){sw('scWrite');const b=document.getElementById('writeBody');b.innerHTML='';
+if(!LS.gemKey){b.appendChild(mk('div','card center','<div style="font-size:48px">🔑</div><div style="font-weight:700;margin:8px 0">Gemini API Key Needed</div><div style="font-size:13px;color:#888">Go to More → Settings</div><button class="act-btn go" onclick="showMore()" style="margin-top:12px">Settings →</button>'));return}
+b.appendChild(mk('div','mcq-prompt anim-slideUp','✍️ Writing Lab'));
+b.appendChild(mk('div','write-instructions anim-slideUp','<b>How it works:</b><br>1. Choose a writing prompt below<br>2. Write your response using the <b>required phrases</b> listed<br>3. Submit and get <b>AI feedback</b> on grammar, vocabulary usage, and fluency<br>4. Learn from the suggested improvements'));
+const done=ccnt();
+WRITE_PROMPTS.forEach((wp,i)=>{const ok=done>=(i*3);const c=mk('div','reading-card anim-slideUp');c.style.cursor=ok?'pointer':'default';c.style.opacity=ok?1:.4;c.innerHTML=`<div class="reading-title">${ok?wp.title:'🔒 Complete '+(i*3)+' lessons to unlock'}</div><div class="reading-meta">${wp.required.length} required phrases · Min ${wp.minWords} words</div>`;if(ok)c.onclick=()=>startWriting(wp);b.appendChild(c)})}
+
+function startWriting(wp){sw('scWriteEx');document.getElementById('writeExTitle').textContent=wp.title;const b=document.getElementById('writeExBody');b.innerHTML='';
+// Clear instructions
+b.appendChild(mk('div','write-prompt-box anim-slideUp',`<div class="write-prompt-title">📝 ${wp.title}</div><div style="font-size:14px;color:#ccc;line-height:1.7;margin-bottom:12px">${wp.prompt}</div><div style="font-size:13px;color:#ff9800;font-weight:700;margin-bottom:6px">✍️ You must include these phrases in your writing:</div><div class="write-required" id="reqWords">${wp.required.map(w=>`<span class="write-req-word" data-word="${w.toLowerCase()}">${w}</span>`).join('')}</div><div class="write-req-progress" id="reqProg">0/${wp.required.length} phrases used</div>`));
+
+const ta=mk('textarea','write-area anim-slideUp');ta.placeholder=`Write your response here...\n\nMinimum ${wp.minWords} words. Use all the required phrases above — they'll turn green as you use them.`;
+ta.oninput=()=>{
+  const text=ta.value.toLowerCase();
+  let used=0;
+  document.querySelectorAll('.write-req-word').forEach(el=>{const ok=text.includes(el.dataset.word);el.classList.toggle('used',ok);if(ok)used++});
+  const wc=ta.value.trim().split(/\s+/).filter(w=>w).length;
+  wcEl.innerHTML=`<span class="wc-num">${wc}</span> / ${wp.minWords} words`;
+  document.getElementById('reqProg').textContent=`${used}/${wp.required.length} phrases used`;
+};
+b.appendChild(ta);
+const wcEl=mk('div','write-word-count');wcEl.innerHTML='<span class="wc-num">0</span> / '+wp.minWords+' words';
+b.appendChild(wcEl);
+
+const sub=mk('button','act-btn go anim-slideUp','Submit for AI Review ✨');
+sub.onclick=()=>submitWriting(wp,ta.value);b.appendChild(sub)}
+
+async function submitWriting(wp,text){
+  const wc=text.trim().split(/\s+/).filter(w=>w).length;
+  if(wc<wp.minWords){toast(`Write at least ${wp.minWords} words`);return}
+  const missing=wp.required.filter(w=>!text.toLowerCase().includes(w.toLowerCase()));
+  if(missing.length){toast(`Missing: ${missing.join(', ')}`);return}
+  const b=document.getElementById('writeExBody');
+  b.appendChild(mk('div','ai-loading','🤖 Reviewing your writing...'));
+  try{
+    const rev=await callGemini(`You are a C1 English writing teacher. Review this student's essay.
+
+Prompt: "${wp.prompt}"
+Required phrases: ${wp.required.join(', ')}
+
+Student's text:
+"""
+${text}
+"""
+
+Provide this EXACT structure:
+
+📊 **Score: X/10**
+
+💪 **Strengths:** What the student did well (2-3 points)
+
+📝 **Corrections:** List each error as: "❌ [original] → ✅ [corrected]"
+
+🔤 **Vocabulary Usage:** How well they used the required phrases — natural or forced?
+
+✨ **Fluency Suggestions:** Rewrite 2-3 of their sentences in a more fluent, native-sounding way. Show original → improved.
+
+🎯 **Overall:** One encouraging sentence + one specific thing to work on.
+
+Be specific and constructive.`,1000);
+    b.querySelector('.ai-loading')?.remove();
+    b.appendChild(mk('div','ai-review anim-slideUp',`<div class="ai-review-title">🤖 AI Writing Review</div><div class="ai-review-body">${fmtAI(rev)}</div>`));
+    LS.writes=(LS.writes||0)+1;LS.xp+=15;sLS();chkAch();toast('✍️ +15 XP');
+  }catch(e){b.querySelector('.ai-loading')?.remove();b.appendChild(mk('div','ai-review','<div class="ai-review-title">❌ Error</div><div class="ai-review-body">'+e.message+'</div>'))}}
+
+// ═══ AI REPORT ═══
+async function showAIReport(){
+  sw('scReport');const b=document.getElementById('reportBody');b.innerHTML='';
+  if(!LS.gemKey){b.appendChild(mk('div','card center','<div style="font-size:48px">🔑</div><div>Add API key first</div>'));return}
+  b.appendChild(mk('div','ai-loading','🤖 Generating report...'));
+  const terms=getLearnedTerms();const mastery=terms.map(t=>t.t+':'+(LS.mastery[t.t]||0)).join(', ');
+  const weak=Object.entries(LS.weakWords||{}).sort((a,b)=>b[1]-a[1]).slice(0,15).map(([k,v])=>k+'('+v+')').join(', ');
+  try{
+    const report=await callGemini(`Analyze this C1 English learner's progress:
+Stats: ${ccnt()}/100 lessons, ${LS.xp} XP, ${LS.streak} day streak, ${LS.writes} writings, ${LS.chatMsgs} chat messages
+Mastery: ${mastery||'None'}
+Mistakes: ${weak||'None'}
+
+Generate: 1) Overall assessment 2) Strengths 3) Weak areas with specific recommendations 4) Study plan for next week 5) 3 concrete goals. Be specific and encouraging.`,1000);
+    b.innerHTML='';b.appendChild(mk('div','sec-card',`<div class="sec-card-t">📊 AI Progress Report</div><div style="font-size:13px;color:#ccc;line-height:1.8">${fmtAI(report)}</div>`));
+  }catch(e){b.innerHTML='';b.appendChild(mk('div','card center','❌ '+e.message))}}
+
+// ═══ MORE / SETTINGS ═══
+function showMore(){sw('scMore');setNav('navMore');const b=document.getElementById('moreBody');b.innerHTML='';
+// Stats
+b.appendChild(mk('div','sec-card',`<div class="sec-card-t">📊 Stats</div><div class="g2"><div class="mstat"><div class="mstat-n">${ccnt()}</div><div class="mstat-l">Lessons</div></div><div class="mstat"><div class="mstat-n">${LS.xp}</div><div class="mstat-l">XP</div></div><div class="mstat"><div class="mstat-n">${tStars()}</div><div class="mstat-l">Stars</div></div><div class="mstat"><div class="mstat-n">${LS.chatMsgs}</div><div class="mstat-l">Chat</div></div></div>`));
+// AI Report
+const rep=mk('div','daily-banner');rep.style.background='linear-gradient(135deg,#7b1fa2,#4a148c)';rep.style.margin='0 0 12px';rep.innerHTML='<div class="daily-banner-em">🤖</div><div class="daily-banner-body"><div class="daily-banner-title">AI Progress Report</div><div class="daily-banner-sub">Personalized analysis</div></div><div class="daily-banner-xp">→</div>';rep.onclick=showAIReport;b.appendChild(rep);
+// Hearts config
+const hc=mk('div','sec-card');hc.innerHTML=`<div class="sec-card-t">❤️ Hearts per Lesson</div><div class="heart-config"><button class="heart-btn" onclick="adjHearts(-1)">−</button><div class="heart-num" id="heartNum">${LS.maxHearts||3}</div><button class="heart-btn" onclick="adjHearts(1)">+</button><span style="font-size:12px;color:#888;margin-left:12px">More hearts = easier</span></div>`;
+b.appendChild(hc);
+// Exercise toggles
+const exCard=mk('div','sec-card');exCard.innerHTML='<div class="sec-card-t">🎮 Exercise Types</div>';
+[{k:'intro',n:'📖 Intro'},{k:'listen',n:'🔊 Listen'},{k:'mcq',n:'❓ MCQ'},{k:'fill',n:'✏️ Fill'},{k:'dictation',n:'🎧 Dictation'},{k:'sentence',n:'🔨 Sentences'},{k:'speak',n:'🎤 Speaking'},{k:'match',n:'🔗 Match'}].forEach(et=>{const row=mk('div','set-row');const tog=mk('div','toggle'+(LS.exSet[et.k]?' on':''));tog.onclick=()=>{LS.exSet[et.k]=LS.exSet[et.k]?0:1;tog.classList.toggle('on');sLS()};row.innerHTML=`<div><div class="set-row-label">${et.n}</div></div>`;row.appendChild(tog);exCard.appendChild(row)});
+b.appendChild(exCard);
+// Achievements
+const ac=mk('div','sec-card');ac.innerHTML='<div class="sec-card-t">🏆 Awards</div>';const ag=mk('div','ach-grid');ACHS.forEach(a=>{ag.innerHTML+=`<div class="ach-badge ${LS.achs.includes(a.id)?'earned':'locked'}"><div class="ach-em">${a.em}</div><div class="ach-title">${a.t}</div><div class="ach-desc">${a.d}</div></div>`});ac.appendChild(ag);b.appendChild(ac);
+// Gemini Key with validation
+const gc=mk('div','sec-card');gc.innerHTML=`<div class="sec-card-t">🔑 Gemini API Key</div><div style="font-size:12px;color:#888;margin-bottom:8px">Free at <b>ai.google.dev</b></div><input class="search-bar" id="gemKeyInp" placeholder="Paste API key..." value="${LS.gemKey||''}"/><div id="keyStatus">${LS.gemKey?'<div class="key-status ok">✅ Key saved'+(LS.gemModel?' ('+LS.gemModel+')':'')+'</div>':''}</div>`;
+const saveBtn=mk('button','act-btn go');saveBtn.textContent='Save & Test 🔑';saveBtn.style.marginTop='8px';
+saveBtn.onclick=async()=>{const key=document.getElementById('gemKeyInp').value.trim();const st=document.getElementById('keyStatus');if(!key){toast('Enter key');return}st.innerHTML='<div class="key-status testing">⏳ Testing...</div>';try{const model=await testGeminiKey(key);LS.gemKey=key;LS.gemModel=model;sLS();st.innerHTML='<div class="key-status ok">✅ Works! Model: '+model+'</div>';toast('✅ Saved!')}catch(e){st.innerHTML='<div class="key-status err">❌ '+e.message+'</div>'}};
+gc.appendChild(saveBtn);b.appendChild(gc);
+// Reset
+const rc=mk('div','sec-card');rc.innerHTML='<div class="sec-card-t">🗑️ Data</div>';const rb=mk('button','act-btn off');rb.textContent='Reset Progress';rb.style.background='#3a1a1a';rb.style.color='#ff6b6b';rb.onclick=()=>{if(confirm('Delete all?')){const gk=LS.gemKey,gm=LS.gemModel;loadLS();LS.gemKey=gk;LS.gemModel=gm;sLS();showHome();toast('Reset')}};rc.appendChild(rb);b.appendChild(rc)}
+
+function adjHearts(d){LS.maxHearts=Math.max(1,Math.min(10,(LS.maxHearts||3)+d));document.getElementById('heartNum').textContent=LS.maxHearts;sLS()}
+
+// ═══ INIT ═══
+loadAll();
+if(activeId&&profiles.find(p=>p.id===activeId)){loadLS();showHome()}
+else{sw('scProf');renderProfiles()}
+</script>
+</body>
+</html>
