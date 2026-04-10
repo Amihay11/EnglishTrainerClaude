@@ -85,34 +85,49 @@ export function xpFloat(n) {
 export const SFX = {
   ctx: null,
   init() {
-    if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)()
+    if (!this.ctx) {
+      try {
+        this.ctx = new (window.AudioContext || window.webkitAudioContext)()
+      } catch (e) {}
+    }
   },
   play(type) {
     if (!this.ctx) return
-    const o = this.ctx.createOscillator()
-    const g = this.ctx.createGain()
-    o.connect(g)
-    g.connect(this.ctx.destination)
-    g.gain.value = 0.15
+    // Mobile browsers suspend AudioContext until a user gesture — resume it
+    const doPlay = () => {
+      try {
+        const o = this.ctx.createOscillator()
+        const g = this.ctx.createGain()
+        o.connect(g)
+        g.connect(this.ctx.destination)
+        g.gain.value = 0.15
 
-    if (type === 'correct') {
-      o.frequency.value = 523.25
-      o.type = 'sine'
-      g.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.3)
-      o.start()
-      o.stop(this.ctx.currentTime + 0.3)
-    } else if (type === 'wrong') {
-      o.frequency.value = 200
-      o.type = 'sawtooth'
-      g.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.25)
-      o.start()
-      o.stop(this.ctx.currentTime + 0.25)
+        if (type === 'correct') {
+          o.frequency.value = 523.25
+          o.type = 'sine'
+          g.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.3)
+          o.start()
+          o.stop(this.ctx.currentTime + 0.3)
+        } else if (type === 'wrong') {
+          o.frequency.value = 200
+          o.type = 'sawtooth'
+          g.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.25)
+          o.start()
+          o.stop(this.ctx.currentTime + 0.25)
+        } else {
+          o.frequency.value = 440
+          o.type = 'sine'
+          g.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.1)
+          o.start()
+          o.stop(this.ctx.currentTime + 0.1)
+        }
+      } catch (e) {}
+    }
+
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().then(doPlay).catch(() => {})
     } else {
-      o.frequency.value = 440
-      o.type = 'sine'
-      g.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.1)
-      o.start()
-      o.stop(this.ctx.currentTime + 0.1)
+      doPlay()
     }
   }
 }

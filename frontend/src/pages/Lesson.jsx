@@ -217,6 +217,7 @@ export default function Lesson({ isReview, isDaily, isQuiz, isAIPractice }) {
       {/* Step content */}
       <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-3.5 pb-8">
         <StepRenderer
+          key={step}
           step={currentStep}
           onCorrect={() => { SFX.play('correct'); addXP(5); xpFloat(5) }}
           onWrong={(q) => { mistakes.push(q); trackWeakWord(q); loseHeart() }}
