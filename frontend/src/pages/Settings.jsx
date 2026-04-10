@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useProfile } from '../context/ProfileContext'
 import { ALL, UNITS, ACHIEVEMENT_DEFS } from '../data'
-import { callGemini } from '../lib/gemini'
+import { callGemini, getApiKey, saveApiKey, testGeminiKey } from '../lib/gemini'
 import { formatAI } from '../lib/utils'
 import { supabase } from '../lib/supabase'
 import BottomNav from '../components/BottomNav'
@@ -19,6 +19,8 @@ export default function Settings() {
   const [reportLoading, setReportLoading] = useState(false)
   const [weakWords, setWeakWords] = useState([])
   const [vocabMastery, setVocabMastery] = useState([])
+  const [gemKeyInput, setGemKeyInput] = useState(getApiKey)
+  const [keyStatus, setKeyStatus] = useState(getApiKey() ? 'saved' : '')
 
   const xp = progress?.xp || 0
   const streak = progress?.streak || 0
@@ -85,6 +87,19 @@ Be specific, encouraging, and reference their actual weak words in recommendatio
       setReport('❌ ' + e.message)
     }
     setReportLoading(false)
+  }
+
+  async function handleSaveKey() {
+    const key = gemKeyInput.trim()
+    if (!key) return
+    setKeyStatus('testing')
+    try {
+      await testGeminiKey(key)
+      saveApiKey(key)
+      setKeyStatus('saved')
+    } catch (e) {
+      setKeyStatus('error')
+    }
   }
 
   async function resetProgress() {
@@ -229,6 +244,25 @@ Be specific, encouraging, and reference their actual weak words in recommendatio
               )
             })}
           </div>
+        </div>
+
+        {/* Gemini API Key */}
+        <div className="bg-[var(--color-dark-card)] rounded-[20px] p-5 border-[1.5px] border-[var(--color-dark-border)]">
+          <div className="text-[13px] font-bold text-[#666] mb-1">🔑 Gemini API Key</div>
+          <div className="text-[11px] text-[#555] mb-3">Free at <b className="text-[#888]">ai.google.dev</b> — needed for AI chat, reports &amp; explanations</div>
+          <input
+            value={gemKeyInput}
+            onChange={e => setGemKeyInput(e.target.value)}
+            placeholder="Paste your API key here..."
+            className="w-full border-[2px] border-[var(--color-dark-border)] rounded-[14px] py-2.5 px-3.5 text-sm outline-none bg-[var(--color-dark-input)] text-white focus:border-[var(--color-accent)] mb-2"
+          />
+          <button onClick={handleSaveKey}
+            className="w-full py-2.5 rounded-[14px] text-[14px] font-bold cursor-pointer bg-[var(--color-accent)] text-[var(--color-dark-deep)] border-none">
+            Save &amp; Test Key
+          </button>
+          {keyStatus === 'testing' && <div className="text-[12px] text-[#888] mt-2 text-center">⏳ Testing...</div>}
+          {keyStatus === 'saved' && <div className="text-[12px] text-[var(--color-accent)] mt-2 text-center">✅ Key saved and working!</div>}
+          {keyStatus === 'error' && <div className="text-[12px] text-[var(--color-accent-red)] mt-2 text-center">❌ Key not working. Check and try again.</div>}
         </div>
 
         {/* Sign Out */}
