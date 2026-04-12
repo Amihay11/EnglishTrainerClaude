@@ -1,11 +1,26 @@
-/** Text-to-speech */
+import { TextToSpeech } from '@capacitor-community/text-to-speech'
+import { Capacitor } from '@capacitor/core'
+
+/** Text-to-speech — uses Capacitor TTS on native, Web Speech API in browser */
 export function speak(text) {
-  if (!window.speechSynthesis) return
-  speechSynthesis.cancel()
-  const u = new SpeechSynthesisUtterance(text)
-  u.lang = 'en-US'
-  u.rate = 0.85
-  speechSynthesis.speak(u)
+  if (!text) return
+  if (Capacitor.isNativePlatform()) {
+    TextToSpeech.speak({
+      text,
+      lang: 'en-US',
+      rate: 0.85,
+      pitch: 1.0,
+      volume: 1.0,
+      category: 'ambient',
+    }).catch(() => {})
+  } else {
+    if (!window.speechSynthesis) return
+    speechSynthesis.cancel()
+    const u = new SpeechSynthesisUtterance(text)
+    u.lang = 'en-US'
+    u.rate = 0.85
+    speechSynthesis.speak(u)
+  }
 }
 
 /** Create speech recognition instance */
