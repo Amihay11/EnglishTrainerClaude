@@ -5,6 +5,7 @@ import ProfileSelect from './pages/ProfileSelect'
 import Home from './pages/Home'
 import Lesson from './pages/Lesson'
 import Library from './pages/Library'
+import Flashcards from './pages/Flashcards'
 import Chat from './pages/Chat'
 import Practice from './pages/Practice'
 import Settings from './pages/Settings'
@@ -35,10 +36,12 @@ export default function App() {
             <Route path="/review/:unitId" element={<Lesson isReview />} />
             <Route path="/daily" element={<Lesson isDaily />} />
             <Route path="/library" element={<Library />} />
+            <Route path="/flashcards" element={<Flashcards />} />
             <Route path="/chat" element={<Chat />} />
             <Route path="/practice" element={<Practice />} />
             <Route path="/practice/quiz" element={<Lesson isQuiz />} />
             <Route path="/practice/ai" element={<Lesson isAIPractice />} />
+            <Route path="/practice/selected" element={<Lesson isSelectedPractice />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </>

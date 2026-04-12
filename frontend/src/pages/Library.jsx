@@ -21,6 +21,26 @@ export default function Library() {
   const [newGrammar, setNewGrammar] = useState('')
   const [aiFilling, setAiFilling] = useState(false)
   const [aiFilled, setAiFilled] = useState(false)
+  const [selectMode, setSelectMode] = useState(false)
+  const [selected, setSelected] = useState(new Set())
+
+  // Load persisted selection
+  useEffect(() => {
+    if (!activeProfile) return
+    const key = `selected_words_${activeProfile.id}`
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) || '[]')
+      if (Array.isArray(saved)) setSelected(new Set(saved))
+    } catch { /* ignore */ }
+  }, [activeProfile])
+
+  // Persist selection
+  function saveSelection(newSet) {
+    setSelected(newSet)
+    if (activeProfile) {
+      localStorage.setItem(`selected_words_${activeProfile.id}`, JSON.stringify([...newSet]))
+    }
+  }
 
   useEffect(() => {
     loadCustomVocab()
@@ -57,6 +77,21 @@ export default function Library() {
   const filtered = search
     ? allTerms.filter(t => t.t.toLowerCase().includes(search.toLowerCase()))
     : allTerms
+
+  function toggleWord(term) {
+    const next = new Set(selected)
+    if (next.has(term)) next.delete(term)
+    else next.add(term)
+    saveSelection(next)
+  }
+
+  function toggleAll() {
+    if (selected.size === filtered.length) {
+      saveSelection(new Set())
+    } else {
+      saveSelection(new Set(filtered.map(t => t.t)))
+    }
+  }
 
   async function aiFillWord() {
     const term = newTerm.trim()
@@ -111,6 +146,14 @@ Example response format:
       <div className="bg-[#0a2440] text-white px-4 py-3.5 flex items-center gap-2.5">
         <button onClick={() => navigate('/')} className="bg-[var(--color-dark-card)] border-none rounded-full w-9 h-9 text-lg cursor-pointer flex items-center justify-center text-[#888]">←</button>
         <div className="flex-1 text-[17px] font-bold">📖 Vocabulary Library</div>
+        {allTerms.length > 0 && (
+          <button onClick={() => setSelectMode(!selectMode)}
+            className={`text-xs font-bold px-3 py-1.5 rounded-full border-none cursor-pointer transition-all ${
+              selectMode ? 'bg-[var(--color-accent)] text-[var(--color-dark-deep)]' : 'bg-[var(--color-dark-card)] text-[#888]'
+            }`}>
+            {selectMode ? 'Done' : 'Select'}
+          </button>
+        )}
       </div>
 
       <div className="flex-1 overflow-y-auto p-3.5 flex flex-col gap-3 pb-24">
@@ -125,12 +168,25 @@ Example response format:
         </div>
 
         {allTerms.length > 0 && (
-          <div onClick={() => navigate('/library/flashcards')}
+          <div onClick={() => navigate('/flashcards')}
             className="bg-gradient-to-br from-[var(--color-accent-blue)] to-[var(--color-accent-blue-dark)] rounded-[18px] p-3.5 flex items-center gap-3 cursor-pointer shadow-md">
             <span className="text-[32px]">🃏</span>
             <div className="flex-1 text-white">
               <div className="text-sm font-black">Flashcards ({allTerms.length})</div>
               <div className="text-[11px] opacity-70">Mastery review</div>
+            </div>
+            <div className="bg-white/20 rounded-[14px] py-1.5 px-3.5 text-[13px] font-black text-white">Go</div>
+          </div>
+        )}
+
+        {/* Practice Selected Words */}
+        {selected.size > 0 && (
+          <div onClick={() => navigate('/practice/selected')}
+            className="bg-gradient-to-br from-[#7b1fa2] to-[#4a148c] rounded-[18px] p-3.5 flex items-center gap-3 cursor-pointer shadow-md">
+            <span className="text-[32px]">🎯</span>
+            <div className="flex-1 text-white">
+              <div className="text-sm font-black">Practice Selected ({selected.size})</div>
+              <div className="text-[11px] opacity-70">AI generates fresh exercises for your words</div>
             </div>
             <div className="bg-white/20 rounded-[14px] py-1.5 px-3.5 text-[13px] font-black text-white">Go</div>
           </div>
@@ -143,18 +199,34 @@ Example response format:
           </div>
         ) : (
           <>
-            <input
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="🔍 Search..."
-              className="border-2 border-[var(--color-dark-border)] rounded-[14px] py-2.5 px-3.5 text-sm w-full outline-none bg-[var(--color-dark-card)] text-white focus:border-[var(--color-accent)]"
-            />
+            <div className="flex gap-2">
+              <input
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                placeholder="🔍 Search..."
+                className="flex-1 border-2 border-[var(--color-dark-border)] rounded-[14px] py-2.5 px-3.5 text-sm outline-none bg-[var(--color-dark-card)] text-white focus:border-[var(--color-accent)]"
+              />
+              {selectMode && (
+                <button onClick={toggleAll}
+                  className="text-xs font-bold px-3 rounded-[14px] bg-[var(--color-dark-card)] text-[var(--color-accent)] border-2 border-[var(--color-dark-border)] cursor-pointer whitespace-nowrap">
+                  {selected.size === filtered.length ? 'Clear All' : 'Select All'}
+                </button>
+              )}
+            </div>
             {filtered.map((t, i) => (
-              <div key={i} onClick={() => speak(t.x || t.t)}
-                className={`bg-[var(--color-dark-card)] rounded-[18px] p-3.5 border-[1.5px] border-[var(--color-dark-border)] cursor-pointer flex gap-3 items-center ${
+              <div key={i}
+                onClick={() => selectMode ? toggleWord(t.t) : speak(t.x || t.t)}
+                className={`bg-[var(--color-dark-card)] rounded-[18px] p-3.5 border-[1.5px] cursor-pointer flex gap-3 items-center transition-all ${
                   t.custom ? 'border-l-[3px] border-l-[var(--color-accent-orange)]' : ''
-                }`}>
-                <div className="flex-1">
+                } ${selected.has(t.t) ? 'border-[var(--color-accent)] bg-[var(--color-accent)]/5' : 'border-[var(--color-dark-border)]'}`}>
+                {selectMode && (
+                  <div className={`w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition-all ${
+                    selected.has(t.t) ? 'bg-[var(--color-accent)] border-[var(--color-accent)]' : 'border-[#555]'
+                  }`}>
+                    {selected.has(t.t) && <span className="text-[var(--color-dark-deep)] text-xs font-black">✓</span>}
+                  </div>
+                )}
+                <div className="flex-1 min-w-0">
                   <div className="text-[15px] font-black text-[var(--color-accent-light)]">{t.t}</div>
                   <div className="text-xs text-[#888] mt-0.5">{t.d}</div>
                   {t.g && <div className="text-[10px] text-[var(--color-accent)]/70 mt-0.5 italic">{t.g}</div>}
@@ -162,7 +234,7 @@ Example response format:
                 <div className="text-[11px] font-bold text-[var(--color-accent-gold)] bg-[#2a2a1a] rounded-[10px] py-1 px-2 whitespace-nowrap">
                   {mastery[t.t] || 0}/10
                 </div>
-                {t.custom && (
+                {t.custom && !selectMode && (
                   <div onClick={e => { e.stopPropagation(); deleteCustom(t.cid) }}
                     className="text-lg text-[#555] cursor-pointer p-1">✕</div>
                 )}

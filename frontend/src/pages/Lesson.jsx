@@ -5,7 +5,8 @@ import { useProfile } from '../context/ProfileContext'
 import { ALL, UNITS, PATH } from '../data'
 import { shuffle, speak, confetti, xpFloat, SFX, similarity, tryCreateSR } from '../lib/utils'
 import { callGemini } from '../lib/gemini'
-import { generateAIExercises } from '../lib/aiExercises'
+import { generateAIExercises, generateSelectedExercises, generateQuizExercises } from '../lib/aiExercises'
+import { useSearchParams } from 'react-router-dom'
 
 // Step generators
 function genDefToTerm(l) {
@@ -42,8 +43,9 @@ function getSteps(i, exSet) {
   return s
 }
 
-export default function Lesson({ isReview, isDaily, isQuiz, isAIPractice }) {
+export default function Lesson({ isReview, isDaily, isQuiz, isAIPractice, isSelectedPractice }) {
   const { index } = useParams()
+  const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const {
     activeProfile, progress, exerciseSettings, completeLessonDB, completeReviewDB,
@@ -61,13 +63,21 @@ export default function Lesson({ isReview, isDaily, isQuiz, isAIPractice }) {
 
   useEffect(() => {
     SFX.init()
+    if (isSelectedPractice) {
+      loadSelectedExercises()
+      return
+    }
     if (isAIPractice) {
       loadAIExercises()
       return
     }
+    if (isQuiz) {
+      loadQuizExercises()
+      return
+    }
     let s = []
     if (isReview) {
-      // Review or quiz mode handled by parent routing
+      // Review mode handled by parent routing
     } else if (isDaily) {
       loadDailyChallenge()
       return
@@ -76,7 +86,7 @@ export default function Lesson({ isReview, isDaily, isQuiz, isAIPractice }) {
       s = getSteps(i, exerciseSettings)
     }
     setSteps(s)
-  }, [index, isReview, isDaily, isQuiz, isAIPractice])
+  }, [index, isReview, isDaily, isQuiz, isAIPractice, isSelectedPractice])
 
   async function loadAIExercises() {
     setAiLoading(true)
@@ -111,10 +121,51 @@ export default function Lesson({ isReview, isDaily, isQuiz, isAIPractice }) {
     setAiLoading(false)
   }
 
+  function loadQuizExercises() {
+    const type = searchParams.get('type') // 'weak', 'fill', 'sentence', or null
+    if (type === 'weak') {
+      // Use AI for weak areas
+      setAiLoading(true)
+      generateAIExercises(activeProfile.id, getLessonStars, 6)
+        .then(aiSteps => setSteps(aiSteps))
+        .catch(() => {
+          setSteps(generateQuizExercises(getLessonStars, null))
+        })
+        .finally(() => setAiLoading(false))
+      return
+    }
+    const s = generateQuizExercises(getLessonStars, type)
+    if (s.length === 0) {
+      setAiError('Complete some lessons first to unlock quiz mode!')
+    }
+    setSteps(s)
+  }
+
+  async function loadSelectedExercises() {
+    const key = `selected_words_${activeProfile.id}`
+    let selectedTerms = []
+    try {
+      selectedTerms = JSON.parse(localStorage.getItem(key) || '[]')
+    } catch { /* ignore */ }
+    if (selectedTerms.length === 0) {
+      setAiError('No words selected. Go to Library and select words to practice.')
+      return
+    }
+    setAiLoading(true)
+    setAiError(null)
+    try {
+      const aiSteps = await generateSelectedExercises(selectedTerms, Math.min(selectedTerms.length * 2, 8))
+      setSteps(aiSteps)
+    } catch (e) {
+      setAiError('Could not generate exercises. Check your Gemini API key in Settings.')
+    }
+    setAiLoading(false)
+  }
+
   const currentStep = steps[step]
   const totalSteps = steps.length
-  const lessonTitle = isAIPractice ? '🤖 AI Practice' : isDaily ? '⚡ Daily Challenge' : isReview ? '🔄 Review' : (ALL[parseInt(index)]?.t || 'Lesson')
-  const showAIBadge = (isDaily || isAIPractice) && !aiError && steps.length > 0 && steps[0]?.isAI
+  const lessonTitle = isSelectedPractice ? '🎯 Selected Words' : isAIPractice ? '🤖 AI Practice' : isQuiz ? '🎲 Quiz' : isDaily ? '⚡ Daily Challenge' : isReview ? '🔄 Review' : (ALL[parseInt(index)]?.t || 'Lesson')
+  const showAIBadge = (isDaily || isAIPractice || isSelectedPractice) && !aiError && steps.length > 0 && steps[0]?.isAI
 
   function loseHeart() {
     const h = hearts - 1
@@ -182,7 +233,21 @@ export default function Lesson({ isReview, isDaily, isQuiz, isAIPractice }) {
     </div>
   )
 
-  if (!currentStep) return null
+  if (!currentStep) {
+    if (aiError) {
+      return (
+        <div className="flex-1 flex flex-col items-center justify-center p-8 bg-[var(--color-dark-bg)] gap-4">
+          <div className="text-5xl">😕</div>
+          <div className="text-lg font-bold text-white text-center">{aiError}</div>
+          <button onClick={() => navigate(-1)}
+            className="py-3 px-8 rounded-2xl bg-[var(--color-accent)] text-[var(--color-dark-deep)] font-bold border-none cursor-pointer text-base">
+            Go Back
+          </button>
+        </div>
+      )
+    }
+    return null
+  }
 
   return (
     <div className="flex-1 flex flex-col">
